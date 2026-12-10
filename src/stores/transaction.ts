@@ -187,7 +187,6 @@ export const useTransactionsStore = defineStore('transactions', () => {
         }
 
         if (transactionPageWrapper.items && transactionPageWrapper.items.length) {
-            let currentMonthListIndex = -1;
             let currentMonthList: TransactionMonthList | null = null;
 
             for (const [item, index] of itemAndIndex(transactionPageWrapper.items)) {
@@ -217,9 +216,14 @@ export const useTransactionsStore = defineStore('transactions', () => {
                     continue;
                 }
 
-                for (let j = currentMonthListIndex + 1; j < transactions.value.length; j++) {
+                // fork: look through all month groups, not only the ones after the current one. The list is
+                // sorted by utc time, but months are taken from each transaction's own utc offset, so a
+                // transaction with another offset (e.g. a scheduled one created with summer time after the
+                // switch to winter time) can break the month order. Searching only forward then created a
+                // second group of the same month (duplicate v-for keys) and the next page was appended to the
+                // first group of that month, mixing months further down the list.
+                for (let j = 0; j < transactions.value.length; j++) {
                     if (transactions.value[j]!.year === transactionYear && transactions.value[j]!.month === transactionMonth) {
-                        currentMonthListIndex = j;
                         currentMonthList = transactions.value[j] as TransactionMonthList;
                         break;
                     }
@@ -246,7 +250,6 @@ export const useTransactionsStore = defineStore('transactions', () => {
 
                     transactions.value.push(monthList);
 
-                    currentMonthListIndex = transactions.value.length - 1;
                     currentMonthList = transactions.value[transactions.value.length - 1] as TransactionMonthList;
                 }
 
