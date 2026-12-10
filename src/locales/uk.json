@@ -3035,7 +3035,14 @@
         "merchantScopeQuestion": "Використати цю категорію для",
         "onlyThisMerchant": "Лише цього продавця",
         "changeCategory": "Змінити категорію",
-        "cards": "Картки"
+        "cards": "Картки",
+        "overview": {
+            "title": "Банківські транзакції",
+            "needsReview": "Чекають підтвердження: {count}",
+            "waitingMapping": "без рахунку чи категорії: {count}",
+            "failed": "помилки: {count}",
+            "view": "Переглянути"
+        }
     },
     "Unable to retrieve bank transactions": "Не вдалося отримати банківські транзакції",
     "Unable to retrieve bank sync settings": "Не вдалося отримати налаштування синхронізації",

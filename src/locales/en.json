@@ -3035,7 +3035,14 @@
         "merchantScopeQuestion": "Use this category for",
         "onlyThisMerchant": "Only this merchant",
         "changeCategory": "Change Category",
-        "cards": "Cards"
+        "cards": "Cards",
+        "overview": {
+            "title": "Bank Transactions",
+            "needsReview": "Waiting for confirmation: {count}",
+            "waitingMapping": "without account or category: {count}",
+            "failed": "failed: {count}",
+            "view": "View"
+        }
     },
     "Unable to retrieve bank transactions": "Unable to retrieve bank transactions",
     "Unable to retrieve bank sync settings": "Unable to retrieve bank sync settings",

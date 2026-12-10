@@ -1,6 +1,7 @@
 <template>
     <main-page-layout no-navbar>
         <template #content>
+            <pending-overview-card class="mb-6" /><!-- fork: bank sync -->
             <overview-dashboard :layout="layout" :loading="loadingOverview" @refresh="reload(true)" />
         </template>
     </main-page-layout>
@@ -11,6 +12,7 @@
 <script setup lang="ts">
 import SnackBar from '@/components/desktop/SnackBar.vue';
 import OverviewDashboard from './overview/OverviewDashboard.vue';
+import PendingOverviewCard from '@/views/desktop/banksync/PendingOverviewCard.vue';
 
 import { ref, computed, useTemplateRef } from 'vue';
 
@@ -18,6 +20,7 @@ import { useSettingsStore } from '@/stores/setting.ts';
 import { useAccountsStore } from '@/stores/account.ts';
 import { useTransactionCategoriesStore } from '@/stores/transactionCategory.ts';
 import { useOverviewStore } from '@/stores/overview.ts';
+import { useBankSyncStore } from '@/stores/bankSync.ts';
 
 import { type DesktopOverviewLayout, OverviewWidgetDataRequirement } from '@/core/overview_layout.ts';
 import { DESKTOP_OVERVIEW_WIDGET_DEFINITIONS, DEFAULT_DESKTOP_OVERVIEW_LAYOUT } from '@/consts/overview_layout.ts';
@@ -41,6 +44,7 @@ const settingsStore = useSettingsStore();
 const accountsStore = useAccountsStore();
 const transactionCategoriesStore = useTransactionCategoriesStore();
 const overviewStore = useOverviewStore();
+const bankSyncStore = useBankSyncStore();
 
 const snackbar = useTemplateRef<SnackBarType>('snackbar');
 
@@ -65,6 +69,7 @@ function clearShareImageCache(): void {
 
 function reload(force: boolean): void {
     loadingOverview.value = true;
+    bankSyncStore.loadPendingCount();
 
     const requirements: OverviewWidgetDataRequirement[] = getOverviewDataRequirements(layout.value, DESKTOP_OVERVIEW_WIDGET_DEFINITIONS);
     const promises: Promise<unknown>[] = [

@@ -12,7 +12,7 @@ import { useTransactionCategoriesStore } from '@/stores/transactionCategory.ts';
 import { CategoryType } from '@/core/category.ts';
 import type { Account, CategorizedAccountWithDisplayBalance } from '@/models/account.ts';
 import type { TransactionCategory } from '@/models/transaction_category.ts';
-import type { BankSyncDirection, BankSyncMappingMode, BankSyncSuggestionSource } from '@/models/bank_sync.ts';
+import type { BankSyncDirection, BankSyncMappingMode, BankSyncSuggestionSource, BankSyncPendingCountResponse } from '@/models/bank_sync.ts';
 
 import { parseBigDecimal } from '@/lib/numeral.ts';
 import { parseDateTimeFromUnixTime } from '@/lib/datetime.ts';
@@ -137,6 +137,27 @@ export function useBankSyncPageBase() {
         }
     }
 
+    // texts of the home page block: the main line is about confirmation, the rest is short
+    function pendingSummary(count: BankSyncPendingCountResponse): { main: string, details: string } {
+        const parts: string[] = [];
+
+        if (count.needsReview > 0) {
+            parts.push(tt('bankSync.overview.needsReview', { count: count.needsReview }));
+        }
+
+        if (count.waitingMapping > 0) {
+            parts.push(tt('bankSync.overview.waitingMapping', { count: count.waitingMapping }));
+        }
+
+        if (count.failed > 0) {
+            parts.push(tt('bankSync.overview.failed', { count: count.failed }));
+        }
+
+        const main = parts[0] || '';
+
+        return { main: main.charAt(0).toUpperCase() + main.slice(1), details: parts.slice(1).join(' · ') };
+    }
+
     function shortBankAccountId(bankAccountId: string): string {
         return bankAccountId.length > 10 ? `…${bankAccountId.slice(-6)}` : bankAccountId;
     }
@@ -159,7 +180,8 @@ export function useBankSyncPageBase() {
         directionName,
         mccRangeText,
         suggestionSourceName,
-        shortBankAccountId
+        shortBankAccountId,
+        pendingSummary
     };
 }
 

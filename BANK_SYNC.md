@@ -62,6 +62,7 @@ Hooks in upstream files: `cmd/webserver.go` (routes, `startBankSync`), `cmd/data
 `ezbookkeeping.go` (cli), `pkg/settings/setting.go` (config field + loader), `pkg/api/server_settings.go`
 (`bs` flag), `src/lib/services.ts`, `src/lib/server_settings.ts`, `src/router/*.ts`,
 `src/components/desktop/MainPageLayout.vue` (nav button), `src/views/mobile/SettingsPage.vue` (entry),
+`src/views/desktop/HomePage.vue`, `src/views/mobile/HomePage.vue` (block shown while transactions wait),
 `src/locales/en.json`, `src/locales/uk.json` (`bankSync.*`, `error.*`), `conf/ezbookkeeping.ini`, `.dockerignore`.
 
 `BankSyncConfig` keeps the timezone as a name: `settings.Config` must stay gob-cloneable, otherwise the boot

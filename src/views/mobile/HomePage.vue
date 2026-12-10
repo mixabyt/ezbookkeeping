@@ -4,6 +4,7 @@
             <f7-nav-title :title="tt('global.app.title')"></f7-nav-title>
         </f7-navbar>
 
+        <pending-overview-card class="margin-top" :f7router="f7router" /><!-- fork: bank sync -->
         <overview-dashboard :layout="layout" :loading="loading" @navigate="onNavigate" />
 
         <f7-toolbar tabbar icons bottom class="main-tabbar">
@@ -70,6 +71,7 @@
 <script setup lang="ts">
 import AIImageRecognitionSheet, { type AIImageRecognitionResult } from '@/components/mobile/AIImageRecognitionSheet.vue';
 import OverviewDashboard from './overview/OverviewDashboard.vue';
+import PendingOverviewCard from '@/views/mobile/banksync/PendingOverviewCard.vue';
 
 import { ref, computed, useTemplateRef } from 'vue';
 import type { Router } from 'framework7/types';
@@ -82,6 +84,7 @@ import { useAccountsStore } from '@/stores/account.ts';
 import { useTransactionCategoriesStore } from '@/stores/transactionCategory.ts';
 import { useTransactionTemplatesStore } from '@/stores/transactionTemplate.ts';
 import { useOverviewStore } from '@/stores/overview.ts';
+import { useBankSyncStore } from '@/stores/bankSync.ts';
 
 import {
     type MobileOverviewLayout,
@@ -125,6 +128,7 @@ const accountsStore = useAccountsStore();
 const transactionCategoriesStore = useTransactionCategoriesStore();
 const transactionTemplatesStore = useTransactionTemplatesStore();
 const overviewStore = useOverviewStore();
+const bankSyncStore = useBankSyncStore();
 
 const aiImageRecognitionSheet = useTemplateRef<AIImageRecognitionSheetType>('aiImageRecognitionSheet');
 
@@ -157,6 +161,7 @@ function openTransactionTemplatePopover(): void {
 function init(): void {
     if (isUserLogined() && isUserUnlocked()) {
         loading.value = true;
+        bankSyncStore.loadPendingCount();
 
         const promises: Promise<unknown>[] = [
             getShareCacheImageBlob(),
@@ -185,6 +190,7 @@ function init(): void {
 
 function reload(done?: () => void): void {
     const force = !!done;
+    bankSyncStore.loadPendingCount();
     const promises: Promise<unknown>[] = reloadOverviewData(force);
 
     if (promises.length < 1) {
