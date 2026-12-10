@@ -416,6 +416,6 @@ function onPageAfterIn(): void {
 reload();
 
 function goBack(): void {
-    goBackToBankSyncParent(props.f7router, '/settings');
+    goBackToBankSyncParent(props.f7router, '/');
 }
 </script>

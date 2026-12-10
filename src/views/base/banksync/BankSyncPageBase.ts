@@ -185,16 +185,24 @@ export function useBankSyncPageBase() {
     };
 }
 
-// Back to the parent page of a mobile bank sync page. A page opened directly (reload, app resume,
-// restored url) has no real previous page in the router history, so a plain back does nothing:
-// then the parent page is opened instead.
+// Back on a mobile bank sync page. When there is a real previous page (home, settings, ...), go
+// back to it. A page opened directly (reload, app resume, restored url) has no previous page: the
+// router history then only has a placeholder and a plain back does nothing, so the parent page is
+// opened instead. Parents lead to the home page, so back never gets stuck.
 export function goBackToBankSyncParent(router: Router.Router, parentUrl: string): void {
-    const history = router.history;
-    const previousUrl = history.length >= 2 ? history[history.length - 2] : '';
+    // on a directly opened page the home page may already sit behind it, while the router history
+    // holds only a placeholder: back must match the previous page with the previous history entry
+    const previousPage = router.el ? router.el.querySelector(':scope > .page-previous') as (HTMLElement & { f7Page?: { route?: { url?: string } } }) | null : null;
+    const previousUrl = router.history.length >= 2 ? router.history[router.history.length - 2] : '';
 
-    if (previousUrl === parentUrl) {
+    if (previousPage && previousUrl && previousPage.f7Page?.route?.url === previousUrl) {
         router.back();
     } else {
         router.navigate(parentUrl, { reloadAll: true });
+
+        // framework7 does not rewrite the url for the root page, so a reload would reopen this page
+        if (parentUrl === '/' && window.location.hash.startsWith('#!/') && window.location.hash !== '#!/') {
+            window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search + '#!/');
+        }
     }
 }
