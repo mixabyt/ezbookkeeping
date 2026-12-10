@@ -1351,7 +1351,25 @@
         "repeated request": "Repeated Request",
         "ip address is forbidden to access this resource": "IP address is forbidden to access this resource",
         "numeric overflow": "Numeric Overflow",
-        "date range is invalid": "Date range is invalid"
+        "date range is invalid": "Date range is invalid",
+        "bank sync is not enabled": "Bank sync is not enabled",
+        "bank sync mapping mode is invalid": "Mapping mode is invalid",
+        "bank sync direction is invalid": "Transaction type must be expense or income",
+        "mcc range is invalid": "MCC must be 0–9999 and the start must not be greater than the end",
+        "bank sync rule already exists": "Such rule already exists",
+        "bank sync rule not found": "Rule is not found",
+        "bank sync source is invalid": "Bank is not supported",
+        "bank sync job id is invalid": "Bank transaction is not found",
+        "bank transaction is no longer waiting for confirmation": "Bank transaction is no longer waiting (it may have been processed on another device)",
+        "too many bank transactions at once": "Too many bank transactions at once",
+        "bank transaction is not failed": "Bank transaction is not failed",
+        "public webhook url is not configured on server": "Public webhook URL is not configured on the server",
+        "monobank token is invalid": "Monobank rejected the token",
+        "monobank rate limit exceeded, try again in a minute": "Monobank limits requests, try again in a minute",
+        "monobank rejected the webhook url": "Monobank could not reach the webhook URL",
+        "monobank is unavailable": "Monobank is unavailable, try again later",
+        "category type does not match transaction direction": "Category type does not match the transaction (expense or income)",
+        "merchant description is empty": "Merchant description is empty"
     },
     "parameter": {
         "id": "ID",
@@ -2930,5 +2948,108 @@
     "Parameter Invalid": "Parameter Invalid",
     "Numeric Overflow": "Numeric Overflow",
     "Invalid date range": "Invalid date range",
-    "Click to close": "Click to close"
+    "Click to close": "Click to close",
+    "bankSync": {
+        "title": "Bank Sync",
+        "settingsTitle": "Bank Sync Settings",
+        "tab": {
+            "pending": "Waiting for You",
+            "rules": "Rules",
+            "accounts": "Bank Accounts"
+        },
+        "mode": {
+            "title": "How to Choose Category",
+            "mcc": "By MCC",
+            "mccDescription": "A transaction gets the category of the MCC rule that covers its merchant category code.",
+            "merchant": "By Merchant",
+            "merchantDescription": "A rule for the exact merchant wins, otherwise the MCC rule is used. Useful when one MCC covers different things.",
+            "manual": "Confirm Every Transaction",
+            "manualDescription": "Every transaction waits for you; a category is suggested from rules or from the last time."
+        },
+        "suggestion": {
+            "merchantRule": "Suggested by merchant rule",
+            "mccRule": "Suggested by MCC rule",
+            "history": "Same as last time"
+        },
+        "nothingPending": "Nothing is waiting. New bank transactions are added automatically.",
+        "review": {
+            "title": "To Confirm",
+            "confirmSuggested": "Confirm All Suggested",
+            "confirmed": "Transaction has been confirmed",
+            "confirmAllQuestion": "Confirm {count} transactions with the suggested categories?",
+            "noSuggestion": "Tap to choose category"
+        },
+        "deleteSelected": "Delete Selected",
+        "deleteQuestion": "Delete {count} bank transactions? They will not be added, and the bank will not send them again.",
+        "deleted": "Bank transactions have been deleted",
+        "hold": "on hold",
+        "waitingAccounts": {
+            "title": "Bank Accounts Without Account",
+            "hint": "Choose which account transactions of this bank card go to. There is no default account on purpose."
+        },
+        "waitingJobs": "waiting: {count}",
+        "accountNamePlaceholder": "e.g. Black card",
+        "waitingMerchants": {
+            "title": "Merchants Without Category"
+        },
+        "applyToMcc": "For all MCC {mcc}",
+        "waitingMcc": {
+            "title": "MCC Without Category"
+        },
+        "failed": {
+            "title": "Failed",
+            "retryAll": "Retry All"
+        },
+        "retry": "Retry",
+        "mccRules": {
+            "title": "MCC Rules",
+            "add": "Add MCC Rule"
+        },
+        "mccTo": "MCC to",
+        "note": "Note",
+        "merchantRules": {
+            "title": "Merchant Rules",
+            "empty": "No merchant rules yet. They are created when you choose a category for a merchant."
+        },
+        "accounts": {
+            "hint": "Which account transactions of each bank card go to. Already added transactions are not moved."
+        },
+        "webhook": {
+            "title": "Monobank Webhook",
+            "url": "Webhook URL",
+            "registeredAt": "Registered at {time}",
+            "notRegistered": "Webhook is not registered yet",
+            "monoToken": "Monobank personal token",
+            "monoTokenHint": "Get it at api.monobank.ua. It is used once to register the webhook and is never saved.",
+            "register": "Register Webhook",
+            "registered": "Webhook has been registered in Monobank",
+            "copied": "Webhook URL has been copied",
+            "notConfigured": "Public webhook URL is not configured on the server (bank_sync mono_webhook_base_url)."
+        },
+        "dataUpdated": "Data has been updated",
+        "queued": "Saved. Waiting transactions to process: {count}",
+        "saved": "Saved",
+        "selectedCount": "Selected: {count}",
+        "selectToDelete": "Select to Delete",
+        "merchants": "Merchants",
+        "merchantScopeQuestion": "Use this category for",
+        "onlyThisMerchant": "Only this merchant",
+        "changeCategory": "Change Category",
+        "cards": "Cards"
+    },
+    "Unable to retrieve bank transactions": "Unable to retrieve bank transactions",
+    "Unable to retrieve bank sync settings": "Unable to retrieve bank sync settings",
+    "Unable to save bank sync settings": "Unable to save bank sync settings",
+    "Unable to register webhook in Monobank": "Unable to register webhook in Monobank",
+    "Unable to confirm bank transaction": "Unable to confirm bank transaction",
+    "Unable to delete bank transactions": "Unable to delete bank transactions",
+    "Unable to retry bank transactions": "Unable to retry bank transactions",
+    "Unable to retrieve MCC rules": "Unable to retrieve MCC rules",
+    "Unable to add MCC rule": "Unable to add MCC rule",
+    "Unable to save MCC rule": "Unable to save MCC rule",
+    "Unable to retrieve merchant rules": "Unable to retrieve merchant rules",
+    "Unable to add merchant rule": "Unable to add merchant rule",
+    "Unable to save merchant rule": "Unable to save merchant rule",
+    "Unable to retrieve bank account mappings": "Unable to retrieve bank account mappings",
+    "Unable to save bank account mapping": "Unable to save bank account mapping"
 }

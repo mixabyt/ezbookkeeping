@@ -1,5 +1,5 @@
 <template>
-    <f7-page>
+    <f7-page @page:afterin="bankSyncStore.loadPendingCount()">
         <f7-navbar :title="tt('Settings')" :back-link="tt('Back')"></f7-navbar>
 
         <f7-block-title class="margin-top">{{ currentNickName }}</f7-block-title>
@@ -66,6 +66,12 @@
 
             <f7-list-item :title="tt('Application Lock')" :after="isEnableApplicationLock ? tt('Enabled') : tt('Disabled')" link="/app_lock"></f7-list-item>
 
+            <f7-list-item :title="tt('bankSync.title')" link="/bank_sync" v-if="bankSyncStore.enabled">
+                <template #after>
+                    <f7-badge color="red" v-if="bankSyncStore.totalPendingCount > 0">{{ bankSyncStore.totalPendingCount }}</f7-badge>
+                </template>
+            </f7-list-item>
+
             <f7-list-item :title="tt('Exchange Rates Data')" :after="exchangeRatesLastUpdateDate" link="/exchange_rates"></f7-list-item>
 
             <f7-list-item :title="tt('Preferences')" link="/settings/preferences"></f7-list-item>
@@ -110,6 +116,7 @@ import { useRootStore } from '@/stores/index.ts';
 import { useSettingsStore } from '@/stores/setting.ts';
 import { useUserStore } from '@/stores/user.ts';
 import { useExchangeRatesStore } from '@/stores/exchangeRates.ts';
+import { useBankSyncStore } from '@/stores/bankSync.ts';
 
 import { findNameByValue } from '@/lib/common.ts';
 import { parseDateTimeFromUnixTime } from '@/lib/datetime.ts';
@@ -129,6 +136,7 @@ const rootStore = useRootStore();
 const settingsStore = useSettingsStore();
 const userStore = useUserStore();
 const exchangeRatesStore = useExchangeRatesStore();
+const bankSyncStore = useBankSyncStore(); // fork: bank sync
 
 const version = `${getClientDisplayVersion()}`;
 
@@ -222,4 +230,6 @@ function logout(): void {
         });
     });
 }
+
+bankSyncStore.loadPendingCount();
 </script>

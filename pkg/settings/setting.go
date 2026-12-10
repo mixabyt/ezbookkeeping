@@ -401,6 +401,9 @@ type Config struct {
 	EnableRemoveExpiredTokens        bool
 	EnableCreateScheduledTransaction bool
 
+	// Bank sync (fork)
+	BankSync BankSyncConfig
+
 	// Secret
 	SecretKeyNoSet                        bool
 	SecretKey                             string
@@ -629,6 +632,12 @@ func LoadConfiguration(configFilePath string) (*Config, error) {
 	}
 
 	err = loadMapConfiguration(config, cfgFile, "map")
+
+	if err != nil {
+		return nil, err
+	}
+
+	err = loadBankSyncConfiguration(config, cfgFile, "bank_sync")
 
 	if err != nil {
 		return nil, err

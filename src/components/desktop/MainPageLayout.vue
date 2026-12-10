@@ -88,6 +88,20 @@
                                     </v-btn>
                                 </router-link>
 
+                                <router-link to="/bank_sync"
+                                             :aria-current="isTopNavigationActive('/bank_sync') ? 'page' : undefined"
+                                             v-if="bankSyncStore.enabled">
+                                    <v-btn class="top-navigation-button ms-1" density="comfortable" variant="text"
+                                           :aria-label="tt('bankSync.title')" :icon="true"
+                                           :active="isTopNavigationActive('/bank_sync')"
+                                           :color="isTopNavigationActive('/bank_sync') ? 'primary' : 'default'">
+                                        <v-badge color="error" dot :model-value="bankSyncStore.totalPendingCount > 0">
+                                            <v-icon :icon="mdiBankTransfer" size="24" />
+                                        </v-badge>
+                                        <v-tooltip activator="parent">{{ tt('bankSync.title') }}</v-tooltip>
+                                    </v-btn>
+                                </router-link>
+
                                 <router-link class="d-inline-flex align-center" to="/transaction/list?pageType=0&dateType=7"
                                              v-if="showAddTransactionButtonInDesktopNavbar">
                                     <v-btn class="add-transaction-button ms-2" color="primary" density="comfortable" variant="flat"
@@ -183,7 +197,7 @@
 import AboutDialog from '@/views/desktop/common/dialogs/AboutDialog.vue';
 import SnackBar from '@/components/desktop/SnackBar.vue';
 
-import { ref, computed, useTemplateRef } from 'vue';
+import { ref, computed, useTemplateRef, watch } from 'vue';
 
 import { useDisplay, useTheme } from 'vuetify';
 import { useRoute, useRouter } from 'vue-router';
@@ -194,6 +208,7 @@ import { useRootStore } from '@/stores/index.ts';
 import { useSettingsStore } from '@/stores/setting.ts';
 import { useUserStore } from '@/stores/user.ts';
 import { useDesktopPageStore } from '@/stores/desktopPage.ts';
+import { useBankSyncStore } from '@/stores/bankSync.ts';
 
 import { APPLICATION_LOGO_PATH } from '@/consts/asset.ts';
 import { ThemeType } from '@/core/theme.ts';
@@ -208,6 +223,7 @@ import {
     mdiListBoxOutline,
     mdiCreditCard,
     mdiCreditCardOutline,
+    mdiBankTransfer,
     mdiChartPie,
     mdiChartPieOutline,
     mdiCompass,
@@ -242,6 +258,7 @@ const rootStore = useRootStore();
 const settingsStore = useSettingsStore();
 const userStore = useUserStore();
 const desktopPageStore = useDesktopPageStore();
+const bankSyncStore = useBankSyncStore(); // fork: bank sync
 
 const snackbar = useTemplateRef<SnackBarType>('snackbar');
 
@@ -315,6 +332,11 @@ function logout(): void {
 function showAddDialogInTransactionListPage(): void {
     desktopPageStore.setShowAddTransactionDialogInTransactionList();
 }
+
+// fork: bank sync, refresh the badge on every navigation
+watch(() => route.path, () => {
+    bankSyncStore.loadPendingCount();
+}, { immediate: true });
 </script>
 
 <style>

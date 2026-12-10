@@ -43,6 +43,7 @@ import ApplicationCloudSyncSettingsPage from '@/views/desktop/settings/Applicati
 import BrowserCacheSettingPage from '@/views/desktop/settings/BrowserCacheSettingPage.vue';
 
 import ExchangeRatesListPage from '@/views/desktop/exchangerates/ListPage.vue';
+import BankSyncPage from '@/views/desktop/banksync/BankSyncPage.vue'; // fork: bank sync
 
 function checkLogin(): NavigationGuardReturn {
     if (!isUserLogined()) {
@@ -155,6 +156,15 @@ const router = createRouter({
                 initDateRangeType: route.query['dateRangeType'],
                 initStartTime: route.query['startTime'],
                 initEndTime: route.query['endTime']
+            })
+        },
+        {
+            // fork: bank sync
+            path: '/bank_sync',
+            component: BankSyncPage,
+            beforeEnter: checkLogin,
+            props: route => ({
+                initTab: route.query['tab']
             })
         },
         {

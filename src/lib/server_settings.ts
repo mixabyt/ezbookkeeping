@@ -145,3 +145,8 @@ export function getAmapApplicationSecret(): string {
 export function getExchangeRatesRequestTimeout(): number {
     return getServerSetting('errt') as number;
 }
+
+// fork: bank sync (monobank webhook)
+export function isBankSyncEnabled(): boolean {
+    return getServerSetting('bs') === 1;
+}

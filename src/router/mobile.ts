@@ -34,6 +34,9 @@ import SettingsPage from '@/views/mobile/SettingsPage.vue';
 import ApplicationLockPage from '@/views/mobile/ApplicationLockPage.vue';
 import ExchangeRatesListPage from '@/views/mobile/exchangerates/ListPage.vue';
 import ExchangeRatesUpdatePage from '@/views/mobile/exchangerates/UpdatePage.vue';
+import BankSyncPendingPage from '@/views/mobile/banksync/PendingPage.vue'; // fork: bank sync
+import BankSyncRulesPage from '@/views/mobile/banksync/RulesPage.vue';
+import BankSyncSettingsPage from '@/views/mobile/banksync/SettingsPage.vue';
 import AboutPage from '@/views/mobile/AboutPage.vue';
 
 import UserProfilePage from '@/views/mobile/users/UserProfilePage.vue';
@@ -286,6 +289,22 @@ const routes: Router.RouteParameters[] = [
     {
         path: '/exchange_rates/update',
         async: asyncResolve(ExchangeRatesUpdatePage),
+        beforeEnter: [checkLogin]
+    },
+    {
+        // fork: bank sync
+        path: '/bank_sync',
+        async: asyncResolve(BankSyncPendingPage),
+        beforeEnter: [checkLogin]
+    },
+    {
+        path: '/bank_sync/rules',
+        async: asyncResolve(BankSyncRulesPage),
+        beforeEnter: [checkLogin]
+    },
+    {
+        path: '/bank_sync/settings',
+        async: asyncResolve(BankSyncSettingsPage),
         beforeEnter: [checkLogin]
     },
     {

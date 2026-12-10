@@ -3,6 +3,26 @@ import axios, { type AxiosRequestConfig, type AxiosRequestHeaders, type AxiosRes
 import type { ApiResponse } from '@/core/api.ts';
 
 import type {
+    BankSyncSettingsResponse,
+    BankSyncSettingsUpdateRequest,
+    BankSyncMonoWebhookRegisterRequest,
+    BankSyncPendingResponse,
+    BankSyncPendingCountResponse,
+    BankSyncJobConfirmRequest,
+    BankSyncJobIdsRequest,
+    BankSyncSkipResponse,
+    BankSyncQueuedResponse,
+    BankSyncMccRuleInfoResponse,
+    BankSyncMccRuleCreateRequest,
+    BankSyncMccRuleModifyRequest,
+    BankSyncMerchantRuleInfoResponse,
+    BankSyncMerchantRuleCreateRequest,
+    BankSyncMerchantRuleModifyRequest,
+    BankSyncAccountMappingInfoResponse,
+    BankSyncAccountMappingSaveRequest
+} from '@/models/bank_sync.ts';
+
+import type {
     ApplicationCloudSetting
 } from '@/core/setting.ts';
 import type {
@@ -1026,5 +1046,56 @@ export default {
         } else {
             return pictureUrl + '?' + params.join('&');
         }
+    },
+    // fork: bank sync
+    getBankSyncSettings: (): ApiResponsePromise<BankSyncSettingsResponse> => {
+        return axios.get<ApiResponse<BankSyncSettingsResponse>>('v1/bank_sync/settings/get.json');
+    },
+    updateBankSyncSettings: (req: BankSyncSettingsUpdateRequest): ApiResponsePromise<BankSyncSettingsResponse> => {
+        return axios.post<ApiResponse<BankSyncSettingsResponse>>('v1/bank_sync/settings/update.json', req);
+    },
+    registerBankSyncMonoWebhook: (req: BankSyncMonoWebhookRegisterRequest): ApiResponsePromise<BankSyncSettingsResponse> => {
+        return axios.post<ApiResponse<BankSyncSettingsResponse>>('v1/bank_sync/mono/webhook/register.json', req);
+    },
+    getBankSyncPending: (): ApiResponsePromise<BankSyncPendingResponse> => {
+        return axios.get<ApiResponse<BankSyncPendingResponse>>('v1/bank_sync/pending/list.json');
+    },
+    getBankSyncPendingCount: (): ApiResponsePromise<BankSyncPendingCountResponse> => {
+        return axios.get<ApiResponse<BankSyncPendingCountResponse>>('v1/bank_sync/pending/count.json', {
+            ignoreError: true
+        } as ApiRequestConfig);
+    },
+    confirmBankSyncJob: (req: BankSyncJobConfirmRequest): ApiResponsePromise<boolean> => {
+        return axios.post<ApiResponse<boolean>>('v1/bank_sync/jobs/confirm.json', req);
+    },
+    skipBankSyncJobs: (req: BankSyncJobIdsRequest): ApiResponsePromise<BankSyncSkipResponse> => {
+        return axios.post<ApiResponse<BankSyncSkipResponse>>('v1/bank_sync/jobs/skip.json', req);
+    },
+    retryBankSyncJobs: (req: BankSyncJobIdsRequest): ApiResponsePromise<BankSyncQueuedResponse> => {
+        return axios.post<ApiResponse<BankSyncQueuedResponse>>('v1/bank_sync/jobs/retry.json', req);
+    },
+    getBankSyncMccRules: (): ApiResponsePromise<BankSyncMccRuleInfoResponse[]> => {
+        return axios.get<ApiResponse<BankSyncMccRuleInfoResponse[]>>('v1/bank_sync/rules/mcc/list.json');
+    },
+    addBankSyncMccRule: (req: BankSyncMccRuleCreateRequest): ApiResponsePromise<BankSyncQueuedResponse> => {
+        return axios.post<ApiResponse<BankSyncQueuedResponse>>('v1/bank_sync/rules/mcc/add.json', req);
+    },
+    modifyBankSyncMccRule: (req: BankSyncMccRuleModifyRequest): ApiResponsePromise<BankSyncQueuedResponse> => {
+        return axios.post<ApiResponse<BankSyncQueuedResponse>>('v1/bank_sync/rules/mcc/modify.json', req);
+    },
+    getBankSyncMerchantRules: (): ApiResponsePromise<BankSyncMerchantRuleInfoResponse[]> => {
+        return axios.get<ApiResponse<BankSyncMerchantRuleInfoResponse[]>>('v1/bank_sync/rules/merchant/list.json');
+    },
+    addBankSyncMerchantRule: (req: BankSyncMerchantRuleCreateRequest): ApiResponsePromise<BankSyncQueuedResponse> => {
+        return axios.post<ApiResponse<BankSyncQueuedResponse>>('v1/bank_sync/rules/merchant/add.json', req);
+    },
+    modifyBankSyncMerchantRule: (req: BankSyncMerchantRuleModifyRequest): ApiResponsePromise<BankSyncMerchantRuleInfoResponse> => {
+        return axios.post<ApiResponse<BankSyncMerchantRuleInfoResponse>>('v1/bank_sync/rules/merchant/modify.json', req);
+    },
+    getBankSyncAccountMappings: (): ApiResponsePromise<BankSyncAccountMappingInfoResponse[]> => {
+        return axios.get<ApiResponse<BankSyncAccountMappingInfoResponse[]>>('v1/bank_sync/account_mappings/list.json');
+    },
+    saveBankSyncAccountMapping: (req: BankSyncAccountMappingSaveRequest): ApiResponsePromise<BankSyncQueuedResponse> => {
+        return axios.post<ApiResponse<BankSyncQueuedResponse>>('v1/bank_sync/account_mappings/save.json', req);
     }
 };

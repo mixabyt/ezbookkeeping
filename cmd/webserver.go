@@ -87,6 +87,8 @@ func startWebServer(c *core.CliContext) error {
 		return err
 	}
 
+	startBankSync(c, config)
+
 	serverInfo := fmt.Sprintf("current server id is %d, current instance id is %d", requestid.Container.GetCurrentServerUniqId(), requestid.Container.GetCurrentInstanceUniqId())
 	uuidServerInfo := ""
 	if config.UuidGeneratorType == settings.InternalUuidGeneratorType {
@@ -211,6 +213,10 @@ func startWebServer(c *core.CliContext) error {
 	}
 
 	router.GET("/healthz.json", bindApi(api.Healths.HealthStatusHandler, config))
+
+	if config.BankSync.Enabled {
+		bindBankSyncWebhookRoutes(router, config)
+	}
 
 	proxyRoute := router.Group("/proxy")
 	proxyRoute.Use(bindMiddleware(middlewares.JWTAuthorizationByQueryString(config), config))
@@ -472,6 +478,11 @@ func startWebServer(c *core.CliContext) error {
 			apiV1Route.POST("/transaction/templates/hide.json", bindApi(api.TransactionTemplates.TemplateHideHandler, config))
 			apiV1Route.POST("/transaction/templates/move.json", bindApi(api.TransactionTemplates.TemplateMoveHandler, config))
 			apiV1Route.POST("/transaction/templates/delete.json", bindApi(api.TransactionTemplates.TemplateDeleteHandler, config))
+
+			// Bank Sync (fork)
+			if config.BankSync.Enabled {
+				bindBankSyncApiRoutes(apiV1Route, config)
+			}
 
 			// Insights Explorers
 			apiV1Route.GET("/insights/explorers/list.json", bindApi(api.InsightsExplorers.InsightsExplorerListHandler, config))

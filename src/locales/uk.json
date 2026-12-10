@@ -1351,7 +1351,25 @@
         "repeated request": "Повторний запит",
         "ip address is forbidden to access this resource": "Цій IP-адресі заборонено доступ до ресурсу",
         "numeric overflow": "Числове переповнення",
-        "date range is invalid": "Date range is invalid"
+        "date range is invalid": "Date range is invalid",
+        "bank sync is not enabled": "Синхронізацію з банком не увімкнено",
+        "bank sync mapping mode is invalid": "Некоректний режим визначення категорії",
+        "bank sync direction is invalid": "Тип має бути витратою або доходом",
+        "mcc range is invalid": "MCC має бути в межах 0–9999, а початок не більший за кінець",
+        "bank sync rule already exists": "Таке правило вже існує",
+        "bank sync rule not found": "Правило не знайдено",
+        "bank sync source is invalid": "Банк не підтримується",
+        "bank sync job id is invalid": "Банківську транзакцію не знайдено",
+        "bank transaction is no longer waiting for confirmation": "Транзакція вже не чекає (можливо, її обробили з іншого пристрою)",
+        "too many bank transactions at once": "Забагато транзакцій за раз",
+        "bank transaction is not failed": "Транзакція не має помилки",
+        "public webhook url is not configured on server": "На сервері не задано публічну адресу вебхука",
+        "monobank token is invalid": "Monobank відхилив токен",
+        "monobank rate limit exceeded, try again in a minute": "Monobank обмежує запити, спробуйте за хвилину",
+        "monobank rejected the webhook url": "Monobank не зміг перевірити адресу вебхука",
+        "monobank is unavailable": "Monobank недоступний, спробуйте пізніше",
+        "category type does not match transaction direction": "Тип категорії не збігається з транзакцією (витрата чи дохід)",
+        "merchant description is empty": "Опис продавця порожній"
     },
     "parameter": {
         "id": "ID",
@@ -2930,5 +2948,108 @@
     "Parameter Invalid": "Неправильний параметр",
     "Numeric Overflow": "Числове переповнення",
     "Invalid date range": "Invalid date range",
-    "Click to close": "Натисніть, щоб закрити"
+    "Click to close": "Натисніть, щоб закрити",
+    "bankSync": {
+        "title": "Синхронізація з банком",
+        "settingsTitle": "Налаштування синхронізації",
+        "tab": {
+            "pending": "Чекає на вас",
+            "rules": "Правила",
+            "accounts": "Банківські рахунки"
+        },
+        "mode": {
+            "title": "Як визначати категорію",
+            "mcc": "За MCC",
+            "mccDescription": "Транзакція отримує категорію з правила MCC, яке покриває код категорії продавця.",
+            "merchant": "За продавцем",
+            "merchantDescription": "Спершу правило для конкретного продавця, інакше правило MCC. Корисно, коли один MCC покриває різне.",
+            "manual": "Підтверджувати кожну",
+            "manualDescription": "Кожна транзакція чекає на вас; категорію підказують правила або те, як було минулого разу."
+        },
+        "suggestion": {
+            "merchantRule": "Підказка з правила продавця",
+            "mccRule": "Підказка з правила MCC",
+            "history": "Як минулого разу"
+        },
+        "nothingPending": "Нічого не чекає. Нові транзакції з банку додаються автоматично.",
+        "review": {
+            "title": "На підтвердження",
+            "confirmSuggested": "Підтвердити всі з підказкою",
+            "confirmed": "Транзакцію підтверджено",
+            "confirmAllQuestion": "Підтвердити {count} транзакцій із запропонованими категоріями?",
+            "noSuggestion": "Натисніть, щоб обрати категорію"
+        },
+        "deleteSelected": "Видалити вибрані",
+        "deleteQuestion": "Видалити банківські транзакції ({count})? Вони не будуть додані, і банк не надішле їх повторно.",
+        "deleted": "Банківські транзакції видалено",
+        "hold": "в холді",
+        "waitingAccounts": {
+            "title": "Картки без рахунку",
+            "hint": "Оберіть, на який рахунок записувати транзакції цієї картки. Рахунку за замовчуванням навмисно немає."
+        },
+        "waitingJobs": "чекає: {count}",
+        "accountNamePlaceholder": "напр. Чорна картка",
+        "waitingMerchants": {
+            "title": "Продавці без категорії"
+        },
+        "applyToMcc": "Для всього MCC {mcc}",
+        "waitingMcc": {
+            "title": "MCC без категорії"
+        },
+        "failed": {
+            "title": "Помилки",
+            "retryAll": "Повторити всі"
+        },
+        "retry": "Повторити",
+        "mccRules": {
+            "title": "Правила MCC",
+            "add": "Нове правило MCC"
+        },
+        "mccTo": "MCC до",
+        "note": "Нотатка",
+        "merchantRules": {
+            "title": "Правила продавців",
+            "empty": "Правил продавців ще немає. Вони з'являються, коли ви обираєте категорію для продавця."
+        },
+        "accounts": {
+            "hint": "На який рахунок ідуть транзакції кожної картки. Уже додані транзакції не переносяться."
+        },
+        "webhook": {
+            "title": "Вебхук Monobank",
+            "url": "Адреса вебхука",
+            "registeredAt": "Зареєстровано {time}",
+            "notRegistered": "Вебхук ще не зареєстровано",
+            "monoToken": "Особистий токен Monobank",
+            "monoTokenHint": "Отримати на api.monobank.ua. Використовується один раз для реєстрації вебхука і ніде не зберігається.",
+            "register": "Зареєструвати вебхук",
+            "registered": "Вебхук зареєстровано в Monobank",
+            "copied": "Адресу вебхука скопійовано",
+            "notConfigured": "На сервері не задано публічну адресу вебхука (bank_sync mono_webhook_base_url)."
+        },
+        "dataUpdated": "Дані оновлено",
+        "queued": "Збережено. Транзакцій, що чекали і підуть в обробку: {count}",
+        "saved": "Збережено",
+        "selectedCount": "Вибрано: {count}",
+        "selectToDelete": "Вибрати для видалення",
+        "merchants": "Продавці",
+        "merchantScopeQuestion": "Використати цю категорію для",
+        "onlyThisMerchant": "Лише цього продавця",
+        "changeCategory": "Змінити категорію",
+        "cards": "Картки"
+    },
+    "Unable to retrieve bank transactions": "Не вдалося отримати банківські транзакції",
+    "Unable to retrieve bank sync settings": "Не вдалося отримати налаштування синхронізації",
+    "Unable to save bank sync settings": "Не вдалося зберегти налаштування синхронізації",
+    "Unable to register webhook in Monobank": "Не вдалося зареєструвати вебхук у Monobank",
+    "Unable to confirm bank transaction": "Не вдалося підтвердити банківську транзакцію",
+    "Unable to delete bank transactions": "Не вдалося видалити банківські транзакції",
+    "Unable to retry bank transactions": "Не вдалося повторити банківські транзакції",
+    "Unable to retrieve MCC rules": "Не вдалося отримати правила MCC",
+    "Unable to add MCC rule": "Не вдалося додати правило MCC",
+    "Unable to save MCC rule": "Не вдалося зберегти правило MCC",
+    "Unable to retrieve merchant rules": "Не вдалося отримати правила продавців",
+    "Unable to add merchant rule": "Не вдалося додати правило продавця",
+    "Unable to save merchant rule": "Не вдалося зберегти правило продавця",
+    "Unable to retrieve bank account mappings": "Не вдалося отримати прив'язки карток",
+    "Unable to save bank account mapping": "Не вдалося зберегти прив'язку картки"
 }
