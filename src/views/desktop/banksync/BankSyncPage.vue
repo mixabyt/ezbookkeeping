@@ -9,7 +9,7 @@
             <li class="nav-link" :key="tab.value" v-for="tab in tabs">
                 <a class="d-flex align-center cursor-pointer my-1"
                    :class="{ 'router-link-active router-link-exact-active': activeTab === tab.value }"
-                   @click="activeTab = tab.value">
+                   @click="switchTab(tab.value)">
                     <v-icon class="me-3" :icon="tab.icon" size="22" />
                     <span class="nav-item-title text-truncate">{{ tab.name }}</span>
                     <v-badge class="me-2" color="primary" inline :content="pendingTotal" v-if="tab.value === 'pending' && pendingTotal > 0" />
@@ -416,6 +416,7 @@ import ConfirmDialog from '@/components/desktop/ConfirmDialog.vue';
 import SnackBar from '@/components/desktop/SnackBar.vue';
 
 import { ref, computed, useTemplateRef, watch } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { useI18n } from '@/locales/helpers.ts';
 import { useBankSyncPageBase } from '@/views/base/banksync/BankSyncPageBase.ts';
@@ -475,7 +476,14 @@ const bankSyncStore = useBankSyncStore();
 const confirmDialog = useTemplateRef<ConfirmDialogType>('confirmDialog');
 const snackbar = useTemplateRef<SnackBarType>('snackbar');
 
-const activeTab = ref<string>(props.initTab && ['pending', 'rules', 'accounts', 'settings'].includes(props.initTab) ? props.initTab : 'pending');
+const BANK_SYNC_TABS = ['pending', 'rules', 'accounts', 'settings'];
+
+function validTab(tab?: string): string {
+    return tab && BANK_SYNC_TABS.includes(tab) ? tab : 'pending';
+}
+
+const router = useRouter();
+const activeTab = ref<string>(validTab(props.initTab));
 const loading = ref<boolean>(true);
 const submitting = ref<boolean>(false);
 const registering = ref<boolean>(false);
@@ -815,6 +823,17 @@ function copyWebhookUrl(): void {
         snackbar.value?.showMessage('bankSync.webhook.copied');
     }
 }
+
+// every tab is its own history entry, so the browser back button returns to the previous tab
+function switchTab(tab: string): void {
+    if (tab !== activeTab.value) {
+        router.push({ path: '/bank_sync', query: { tab } });
+    }
+}
+
+watch(() => props.initTab, tab => {
+    activeTab.value = validTab(tab);
+});
 
 watch(() => newMccRule.value.direction, () => {
     newMccRule.value.categoryId = '';

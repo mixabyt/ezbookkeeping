@@ -1,7 +1,7 @@
 <template>
     <f7-page ptr @ptr:refresh="reload" @page:afterin="onPageAfterIn">
         <f7-navbar>
-            <f7-nav-left :back-link="tt('Back')" v-if="!selectMode"></f7-nav-left>
+            <f7-nav-left v-if="!selectMode"><f7-link icon="icon-back" class="icon-only" :aria-label="tt('Back')" @click="goBack"></f7-link></f7-nav-left>
             <f7-nav-left v-else>
                 <f7-link icon-f7="xmark" :aria-label="tt('Cancel')" @click="exitSelectMode"></f7-link>
             </f7-nav-left>
@@ -162,7 +162,7 @@ import type { Router } from 'framework7/types';
 
 import { useI18n } from '@/locales/helpers.ts';
 import { useI18nUIComponents, showLoading, hideLoading } from '@/lib/ui/mobile.ts';
-import { useBankSyncPageBase } from '@/views/base/banksync/BankSyncPageBase.ts';
+import { useBankSyncPageBase, goBackToBankSyncParent } from '@/views/base/banksync/BankSyncPageBase.ts';
 import { useBankSyncStore } from '@/stores/bankSync.ts';
 
 import type { TransactionCategory } from '@/models/transaction_category.ts';
@@ -414,4 +414,8 @@ function onPageAfterIn(): void {
 }
 
 reload();
+
+function goBack(): void {
+    goBackToBankSyncParent(props.f7router, '/settings');
+}
 </script>

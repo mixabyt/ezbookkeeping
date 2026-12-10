@@ -1,5 +1,6 @@
 // fork: shared logic of bank sync pages (desktop and mobile)
 import { computed } from 'vue';
+import type { Router } from 'framework7/types';
 
 import { useI18n } from '@/locales/helpers.ts';
 
@@ -160,4 +161,18 @@ export function useBankSyncPageBase() {
         suggestionSourceName,
         shortBankAccountId
     };
+}
+
+// Back to the parent page of a mobile bank sync page. A page opened directly (reload, app resume,
+// restored url) has no real previous page in the router history, so a plain back does nothing:
+// then the parent page is opened instead.
+export function goBackToBankSyncParent(router: Router.Router, parentUrl: string): void {
+    const history = router.history;
+    const previousUrl = history.length >= 2 ? history[history.length - 2] : '';
+
+    if (previousUrl === parentUrl) {
+        router.back();
+    } else {
+        router.navigate(parentUrl, { reloadAll: true });
+    }
 }

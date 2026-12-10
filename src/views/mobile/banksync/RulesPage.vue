@@ -1,7 +1,7 @@
 <template>
     <f7-page ptr @ptr:refresh="reload">
         <f7-navbar>
-            <f7-nav-left :back-link="tt('Back')"></f7-nav-left>
+            <f7-nav-left><f7-link icon="icon-back" class="icon-only" :aria-label="tt('Back')" @click="goBack"></f7-link></f7-nav-left>
             <f7-nav-title :title="tt('bankSync.tab.rules')"></f7-nav-title>
             <f7-nav-right class="navbar-compact-icons">
                 <f7-link icon-f7="plus" :class="{ 'disabled': loading }" :aria-label="tt('Add')" @click="openNewMccRule" v-if="activeTab === 'mcc'"></f7-link>
@@ -123,9 +123,11 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 
+import type { Router } from 'framework7/types';
+
 import { useI18n } from '@/locales/helpers.ts';
 import { useI18nUIComponents, showLoading, hideLoading } from '@/lib/ui/mobile.ts';
-import { useBankSyncPageBase } from '@/views/base/banksync/BankSyncPageBase.ts';
+import { useBankSyncPageBase, goBackToBankSyncParent } from '@/views/base/banksync/BankSyncPageBase.ts';
 import { useBankSyncStore } from '@/stores/bankSync.ts';
 
 import type {
@@ -134,6 +136,10 @@ import type {
     BankSyncMerchantRuleInfoResponse,
     BankSyncAccountMappingInfoResponse
 } from '@/models/bank_sync.ts';
+
+const props = defineProps<{
+    f7router: Router.Router;
+}>();
 
 const { tt } = useI18n();
 const { showToast } = useI18nUIComponents();
@@ -344,6 +350,10 @@ function onAccountSelected(value: unknown): void {
 }
 
 reload();
+
+function goBack(): void {
+    goBackToBankSyncParent(props.f7router, '/bank_sync');
+}
 </script>
 
 <style>
