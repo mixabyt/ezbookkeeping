@@ -1,5 +1,5 @@
 <template>
-    <f7-page ptr @ptr:refresh="reload">
+    <f7-page with-subnavbar ptr @ptr:refresh="reload">
         <f7-navbar>
             <f7-nav-left><f7-link icon="icon-back" class="icon-only" :aria-label="tt('Back')" @click="goBack"></f7-link></f7-nav-left>
             <f7-nav-title :title="tt('bankSync.tab.rules')"></f7-nav-title>
