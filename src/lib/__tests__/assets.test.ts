@@ -13,6 +13,7 @@ import {
     isAssetRatesStale,
     setAssetRatesMaxAgeMinutes
 } from '@/lib/assets.ts';
+import { markSubAccountToggleClick, SUB_ACCOUNT_TOGGLE_SELECTOR } from '@/views/base/accounts/SubAccountCollapseBase.ts';
 
 function options(amountDecimals?: number, trimTailZero?: boolean): NumberFormatOptions {
     return {
@@ -118,5 +119,27 @@ describe('evaluateExpressionToAmount with asset scale', () => {
     it('scales the result', () => {
         expect(evaluateExpressionToAmount('0.01+0.002', 1000000)?.toString()).toBe('1200000');
         expect(evaluateExpressionToAmount('1.5')?.toString()).toBe('150');
+    });
+});
+
+describe('sub-account toggle click guard', () => {
+    function target(insideToggle: boolean) {
+        return { closest: (selector: string) => (insideToggle && selector === SUB_ACCOUNT_TOGGLE_SELECTOR ? {} : null) };
+    }
+
+    it('stops the framework7 router for a click on the toggle', () => {
+        const e: { target: unknown, preventF7Router?: boolean } = { target: target(true) };
+        expect(markSubAccountToggleClick(e)).toBe(true);
+        expect(e.preventF7Router).toBe(true);
+    });
+
+    it('leaves other clicks alone', () => {
+        const row: { target: unknown, preventF7Router?: boolean } = { target: target(false) };
+        expect(markSubAccountToggleClick(row)).toBe(false);
+        expect(row.preventF7Router).toBeUndefined();
+
+        const text: { target: unknown, preventF7Router?: boolean } = { target: { nodeType: 3 } };
+        expect(markSubAccountToggleClick(text)).toBe(false);
+        expect(markSubAccountToggleClick({ target: null })).toBe(false);
     });
 });

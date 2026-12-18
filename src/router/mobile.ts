@@ -39,6 +39,7 @@ import BankSyncRulesPage from '@/views/mobile/banksync/RulesPage.vue';
 import BankSyncSettingsPage from '@/views/mobile/banksync/SettingsPage.vue';
 import AssetsPage from '@/views/mobile/assets/AssetsPage.vue'; // fork: assets
 import AssetEditPage from '@/views/mobile/assets/AssetEditPage.vue';
+import AssetListPage from '@/views/mobile/assets/AssetListPage.vue';
 import AboutPage from '@/views/mobile/AboutPage.vue';
 
 import UserProfilePage from '@/views/mobile/users/UserProfilePage.vue';
@@ -297,6 +298,11 @@ const routes: Router.RouteParameters[] = [
         // fork: assets
         path: '/assets',
         async: asyncResolve(AssetsPage),
+        beforeEnter: [checkLogin]
+    },
+    {
+        path: '/assets/list',
+        async: asyncResolve(AssetListPage),
         beforeEnter: [checkLogin]
     },
     {

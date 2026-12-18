@@ -1,6 +1,6 @@
 // fork: sub-accounts of an account are collapsed in the mobile account list unless expanded;
 // expanded accounts are remembered per device
-import { ref } from 'vue';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
 
 const expandedAccountsLocalStorageKey = 'ebk_app_expanded_accounts';
 
@@ -48,4 +48,44 @@ export function useSubAccountCollapseBase() {
         isExpanded,
         toggleExpanded
     };
+}
+
+// the toggle sits inside the link of the account row. Framework7 navigates on a click captured at
+// document (modules/touch: document.addEventListener('click', ..., true)), before any handler of the
+// toggle runs, but it skips navigation when the event has preventF7Router set. A capture listener on
+// window runs before the one on document, so it can set the flag in time.
+export const SUB_ACCOUNT_TOGGLE_SELECTOR = '.sub-account-toggle';
+
+interface ClosestCapable {
+    closest(selector: string): unknown;
+}
+
+interface F7RoutableEvent {
+    target: unknown;
+    preventF7Router?: boolean;
+}
+
+export function markSubAccountToggleClick(e: F7RoutableEvent): boolean {
+    const target = e.target as Partial<ClosestCapable> | null;
+
+    if (!target || typeof target.closest !== 'function' || !target.closest(SUB_ACCOUNT_TOGGLE_SELECTOR)) {
+        return false;
+    }
+
+    e.preventF7Router = true;
+    return true;
+}
+
+export function useSubAccountToggleClickGuard(): void {
+    const listener = (e: Event): void => {
+        markSubAccountToggleClick(e as unknown as F7RoutableEvent);
+    };
+
+    onMounted(() => {
+        window.addEventListener('click', listener, true);
+    });
+
+    onBeforeUnmount(() => {
+        window.removeEventListener('click', listener, true);
+    });
 }

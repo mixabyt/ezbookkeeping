@@ -255,7 +255,7 @@ import type { Router } from 'framework7/types';
 import { useI18n } from '@/locales/helpers.ts';
 import { useI18nUIComponents, showLoading, hideLoading } from '@/lib/ui/mobile.ts';
 import { useAccountListPageBase } from '@/views/base/accounts/AccountListPageBase.ts';
-import { useSubAccountCollapseBase } from '@/views/base/accounts/SubAccountCollapseBase.ts'; // fork: collapsible sub-accounts
+import { useSubAccountCollapseBase, useSubAccountToggleClickGuard } from '@/views/base/accounts/SubAccountCollapseBase.ts'; // fork: collapsible sub-accounts
 
 import { useRootStore } from '@/stores/index.ts';
 import { useSettingsStore } from '@/stores/setting.ts';
@@ -308,6 +308,7 @@ const showSubAccountPickerSheet = ref<boolean>(false); // fork: sub-account pick
 const accountForSubAccountPicker = ref<Account | null>(null);
 const pendingSubAccountForMoreActions = ref<Account | null>(null);
 const { isExpanded, toggleExpanded } = useSubAccountCollapseBase(); // fork: collapsible sub-accounts
+useSubAccountToggleClickGuard(); // fork: a tap on the toggle must not open the account
 const showMoreActionSheet = ref<boolean>(false);
 const showDeleteActionSheet = ref<boolean>(false);
 const showInputPasswordSheetForClearAllTransactions = ref<boolean>(false);
@@ -695,9 +696,10 @@ init();
 .sub-account-toggle {
     display: inline-flex;
     align-items: center;
-    padding-inline-start: 8px;
-    margin: -8px 0;
-    padding-block: 8px;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -12px 0 -12px 4px;
     color: var(--f7-theme-color);
 }
 

@@ -3104,7 +3104,8 @@
         "searchAlreadyAdded": "already added",
         "chooseSubAccount": "Choose sub-account",
         "collapseSubAccounts": "Collapse sub-accounts",
-        "expandSubAccounts": "Expand sub-accounts"
+        "expandSubAccounts": "Expand sub-accounts",
+        "listTitle": "Asset List"
     },
     "Unable to retrieve bank transactions": "Unable to retrieve bank transactions",
     "Unable to retrieve bank sync settings": "Unable to retrieve bank sync settings",

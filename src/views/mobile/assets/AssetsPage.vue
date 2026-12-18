@@ -3,10 +3,6 @@
         <f7-navbar>
             <f7-nav-left :back-link="tt('Back')"></f7-nav-left>
             <f7-nav-title :title="tt('assets.title')"></f7-nav-title>
-            <f7-nav-right :class="{ 'navbar-compact-icons': true, 'disabled': loading }">
-                <display-currency-switch />
-                <f7-link icon-f7="plus" href="/assets/add" :aria-label="tt('Add')" v-if="enabled"></f7-link>
-            </f7-nav-right>
         </f7-navbar>
 
         <f7-list strong inset class="margin-vertical" v-if="!enabled">
@@ -18,14 +14,9 @@
                 <small>{{ tt('assets.stockPricesNotConfigured') }}</small>
             </f7-block>
 
-            <f7-list strong inset dividers media-list class="margin-vertical" :class="{ 'skeleton-text': loading && !assets.length }">
-                <f7-list-item :title="tt('assets.empty')" v-if="!loading && !assets.length"></f7-list-item>
-                <f7-list-item link="#" :key="asset.symbol"
-                              :title="asset.symbol" :subtitle="asset.name || typeName(asset.type)"
-                              :after="formatUnitValue(asset)"
-                              :text="asset.lastError ? asset.lastError : `${formatPriceUsd(asset)} · ${formatTime(asset.priceUpdatedTime)}`"
-                              @click="f7router.navigate(`/assets/edit?symbol=${encodeURIComponent(asset.symbol)}`)"
-                              v-for="asset in assets"></f7-list-item>
+            <f7-list strong inset dividers class="margin-vertical" :class="{ 'skeleton-text': loading && !assets.length }">
+                <f7-list-item :title="tt('assets.title')" link="/assets/list"
+                              :after="loading && !assets.length ? '' : String(assets.length)"></f7-list-item>
             </f7-list>
 
             <f7-list strong inset dividers class="margin-vertical">
@@ -63,9 +54,7 @@
 </template>
 
 <script setup lang="ts">
-// fork: assets (crypto, stocks) usable as account currencies
-import DisplayCurrencySwitch from '@/components/mobile/DisplayCurrencySwitch.vue';
-
+// fork: assets (crypto, stocks) usable as account currencies: link to the list, price refresh settings
 import { ref } from 'vue';
 import type { Router } from 'framework7/types';
 
@@ -75,7 +64,7 @@ import { useAssetsPageBase } from '@/views/base/assets/AssetsPageBase.ts';
 import { useAssetsStore } from '@/stores/assets.ts';
 
 defineProps<{
-    f7router: Router.Router;
+    f7router: Router.Router; // passed by the router, not used here
 }>();
 
 const { tt } = useI18n();
@@ -88,10 +77,7 @@ const {
     settings,
     refreshIntervals,
     formatInterval,
-    typeName,
     formatTime,
-    formatPriceUsd,
-    formatUnitValue,
     load
 } = useAssetsPageBase();
 
