@@ -70,7 +70,7 @@
                 <f7-list-item swipeout
                               class="nested-list-item"
                               :id="getAccountDomId(account)"
-                              :class="{ 'has-child-list-item': account.type === AccountType.MultiSubAccounts.type && hasVisibleSubAccount(account), 'actual-first-child': account.id === firstShowingIds.accounts[accountCategory.type], 'actual-last-child': account.id === lastShowingIds.accounts[accountCategory.type] }"
+                              :class="{ 'has-child-list-item': showSubAccounts(account), 'actual-first-child': account.id === firstShowingIds.accounts[accountCategory.type], 'actual-last-child': account.id === lastShowingIds.accounts[accountCategory.type] }"
                               :after="account.type === AccountType.SingleAccount.type ? accountBalanceOrAvailableCredit(account, undefined, showAvailableCreditForCreditCard, showAccountBalance) : ''"
                               :link="!sortable ? '/transaction/list?accountIds=' + account.id : null"
                               :key="account.id"
@@ -78,7 +78,7 @@
                               v-show="showHidden || !account.hidden"
                               @taphold="setSortable()"
                 >
-                    <template #media v-if="account.type !== AccountType.MultiSubAccounts.type || !hasVisibleSubAccount(account)">
+                    <template #media v-if="!showSubAccounts(account)"><!-- fork: collapsible sub-accounts -->
                         <ItemIcon :icon-type="getAccountIconType(account.iconType)" :icon-id="account.icon" :color="account.color">
                             <f7-badge color="gray" class="right-bottom-icon" v-if="account.hidden">
                                 <f7-icon f7="eye_slash_fill"></f7-icon>
@@ -89,7 +89,7 @@
                     <template #title>
                         <div class="nested-list-item-inner display-flex padding-top-half padding-bottom-half">
                             <ItemIcon :icon-type="getAccountIconType(account.iconType)" :icon-id="account.icon" :color="account.color"
-                                      v-if="account.type === AccountType.MultiSubAccounts.type && hasVisibleSubAccount(account)">
+                                      v-if="showSubAccounts(account)">
                                 <f7-badge color="gray" class="right-bottom-icon" v-if="account.hidden">
                                     <f7-icon f7="eye_slash_fill"></f7-icon>
                                 </f7-badge>
@@ -97,12 +97,19 @@
                             <div class="nested-list-item-title">
                                 <span>{{ account.name }}</span>
                                 <div class="item-footer" v-if="account.comment">{{ account.comment }}</div>
+                                <div class="item-footer" v-if="isCollapsible(account) && !isExpanded(account.id)">{{ subAccountsSummary(account) }}</div><!-- fork: collapsible sub-accounts -->
                             </div>
                             <div class="nested-list-item-after" v-if="account.type === AccountType.MultiSubAccounts.type">
                                 <span>{{ accountBalanceOrAvailableCredit(account, undefined, showAvailableCreditForCreditCard, showAccountBalance) }}</span>
+                                <span class="sub-account-toggle" role="button"
+                                      :aria-label="isExpanded(account.id) ? tt('assets.collapseSubAccounts') : tt('assets.expandSubAccounts')"
+                                      @click.stop.prevent="toggleExpanded(account.id)"
+                                      v-if="isCollapsible(account)"><!-- fork: collapsible sub-accounts -->
+                                    <f7-icon :f7="isExpanded(account.id) ? 'chevron_up_circle' : 'chevron_down_circle'"></f7-icon>
+                                </span>
                             </div>
                         </div>
-                        <li v-if="account.type === AccountType.MultiSubAccounts.type">
+                        <li v-if="account.type === AccountType.MultiSubAccounts.type && (sortable || isExpanded(account.id))">
                             <ul class="no-padding">
                                 <f7-list-item class="no-sortable nested-list-item-child"
                                               :class="{ 'actual-first-child': subAccount.id === firstShowingIds.subAccounts[account.id], 'actual-last-child': subAccount.id === lastShowingIds.subAccounts[account.id] }"
@@ -148,7 +155,26 @@
             </f7-list>
         </div>
 
+        <!-- fork: for an account with sub-accounts, the sub-account is chosen first, then the usual actions -->
+        <f7-actions close-by-outside-click close-on-escape :opened="showSubAccountPickerSheet" @actions:closed="onSubAccountPickerClosed">
+            <f7-actions-group v-if="accountForSubAccountPicker">
+                <f7-actions-label>{{ tt('assets.chooseSubAccount') }}</f7-actions-label>
+                <f7-actions-button :key="subAccount.id"
+                                   @click="chooseSubAccountForMoreActions(subAccount)"
+                                   v-for="subAccount in visibleSubAccounts(accountForSubAccountPicker)">
+                    <span>{{ subAccount.name }}</span>
+                    <small class="margin-left-half">{{ accountBalance(accountForSubAccountPicker, subAccount.id, showAccountBalance) }}</small>
+                </f7-actions-button>
+            </f7-actions-group>
+            <f7-actions-group>
+                <f7-actions-button bold close>{{ tt('Cancel') }}</f7-actions-button>
+            </f7-actions-group>
+        </f7-actions>
+
         <f7-actions close-by-outside-click close-on-escape :opened="showAccountMoreActionSheet" @actions:closed="showAccountMoreActionSheet = false">
+            <f7-actions-group v-if="accountForMoreActionSheet && accountForMoreActionSheet.type === AccountType.SingleAccount.type && accountForMoreActionSheet.parentId && accountForMoreActionSheet.parentId !== '0'">
+                <f7-actions-label>{{ accountForMoreActionSheet.name }}</f7-actions-label><!-- fork: chosen sub-account -->
+            </f7-actions-group>
             <f7-actions-group v-if="accountForMoreActionSheet && accountForMoreActionSheet.type === AccountType.SingleAccount.type">
                 <f7-actions-button @click="showReconciliationStatement(accountForMoreActionSheet)">{{ tt('Reconciliation Statement') }}</f7-actions-button>
                 <f7-actions-button @click="updateLastReconciledTime(accountForMoreActionSheet)" v-if="useLastReconciledTime">{{ tt('Mark as Reconciled') }}</f7-actions-button>
@@ -157,17 +183,6 @@
                 <f7-actions-button @click="moveAllTransactions(accountForMoreActionSheet)">{{ tt('Move All Transactions') }}</f7-actions-button>
                 <f7-actions-button color="red" @click="showPasswordSheetForClearAllTransaction(accountForMoreActionSheet)">{{ tt('Clear All Transactions') }}</f7-actions-button>
             </f7-actions-group>
-            <template v-if="accountForMoreActionSheet && accountForMoreActionSheet.type === AccountType.MultiSubAccounts.type">
-                <f7-actions-group :key="subAccount.id"
-                                  v-for="subAccount in accountForMoreActionSheet.subAccounts"
-                                  v-show="showHidden || !subAccount.hidden">
-                    <f7-actions-label>{{ subAccount.name }}</f7-actions-label>
-                    <f7-actions-button @click="showReconciliationStatement(subAccount)">{{ tt('Reconciliation Statement') }}</f7-actions-button>
-                    <f7-actions-button @click="updateLastReconciledTime(subAccount)" v-if="useLastReconciledTime">{{ tt('Mark as Reconciled') }}</f7-actions-button>
-                    <f7-actions-button @click="moveAllTransactions(subAccount)">{{ tt('Move All Transactions') }}</f7-actions-button>
-                    <f7-actions-button color="red" @click="showPasswordSheetForClearAllTransaction(subAccount)">{{ tt('Clear All Transactions') }}</f7-actions-button>
-                </f7-actions-group>
-            </template>
             <f7-actions-group>
                 <f7-actions-button bold close>{{ tt('Cancel') }}</f7-actions-button>
             </f7-actions-group>
@@ -240,6 +255,7 @@ import type { Router } from 'framework7/types';
 import { useI18n } from '@/locales/helpers.ts';
 import { useI18nUIComponents, showLoading, hideLoading } from '@/lib/ui/mobile.ts';
 import { useAccountListPageBase } from '@/views/base/accounts/AccountListPageBase.ts';
+import { useSubAccountCollapseBase } from '@/views/base/accounts/SubAccountCollapseBase.ts'; // fork: collapsible sub-accounts
 
 import { useRootStore } from '@/stores/index.ts';
 import { useSettingsStore } from '@/stores/setting.ts';
@@ -288,6 +304,10 @@ const currentPasswordForClearData = ref<string>('');
 const updatingLastReconciledTime = ref<boolean>(false);
 const clearingData = ref<boolean>(false);
 const showAccountMoreActionSheet = ref<boolean>(false);
+const showSubAccountPickerSheet = ref<boolean>(false); // fork: sub-account picker of the "More" sheet
+const accountForSubAccountPicker = ref<Account | null>(null);
+const pendingSubAccountForMoreActions = ref<Account | null>(null);
+const { isExpanded, toggleExpanded } = useSubAccountCollapseBase(); // fork: collapsible sub-accounts
 const showMoreActionSheet = ref<boolean>(false);
 const showDeleteActionSheet = ref<boolean>(false);
 const showInputPasswordSheetForClearAllTransactions = ref<boolean>(false);
@@ -373,8 +393,49 @@ function edit(account: Account): void {
 }
 
 function showMoreActionSheetForAccount(account: Account): void {
+    if (account.type === AccountType.MultiSubAccounts.type) { // fork: choose the sub-account first
+        accountForSubAccountPicker.value = account;
+        showSubAccountPickerSheet.value = true;
+        return;
+    }
+
     accountForMoreActionSheet.value = account;
     showAccountMoreActionSheet.value = true;
+}
+
+// fork: collapsible sub-accounts and the sub-account picker of the "More" sheet
+function isCollapsible(account: Account): boolean {
+    return account.type === AccountType.MultiSubAccounts.type && hasVisibleSubAccount(account) && !sortable.value;
+}
+
+function showSubAccounts(account: Account): boolean {
+    return account.type === AccountType.MultiSubAccounts.type && hasVisibleSubAccount(account) && (sortable.value || isExpanded(account.id));
+}
+
+function visibleSubAccounts(account: Account): Account[] {
+    return (account.subAccounts || []).filter(subAccount => showHidden.value || !subAccount.hidden);
+}
+
+function subAccountsSummary(account: Account): string {
+    const currencies = account.getSubAccountCurrencies(showHidden.value);
+    return `${visibleSubAccounts(account).length} · ${currencies.join(', ')}`;
+}
+
+function chooseSubAccountForMoreActions(subAccount: Account): void {
+    pendingSubAccountForMoreActions.value = subAccount;
+    showSubAccountPickerSheet.value = false;
+}
+
+function onSubAccountPickerClosed(): void {
+    showSubAccountPickerSheet.value = false;
+    accountForSubAccountPicker.value = null;
+
+    // the actions sheet opens once the picker is gone, two sheets never animate at once
+    if (pendingSubAccountForMoreActions.value) {
+        accountForMoreActionSheet.value = pendingSubAccountForMoreActions.value;
+        pendingSubAccountForMoreActions.value = null;
+        showAccountMoreActionSheet.value = true;
+    }
 }
 
 function showReconciliationStatement(account: Account | null): void {
@@ -630,6 +691,20 @@ init();
 </script>
 
 <style>
+/* fork: collapsible sub-accounts */
+.sub-account-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding-inline-start: 8px;
+    margin: -8px 0;
+    padding-block: 8px;
+    color: var(--f7-theme-color);
+}
+
+.sub-account-toggle .icon {
+    font-size: 20px;
+}
+
 .account-overview-card {
     background-color: var(--f7-color-yellow);
 }

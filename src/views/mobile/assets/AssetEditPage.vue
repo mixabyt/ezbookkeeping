@@ -12,6 +12,28 @@
             <f7-list-item :title="tt('Type')" :after="typeName(form.type)" link="#" v-if="form.isNew"
                           @click="showTypeSheet = true"></f7-list-item>
             <f7-list-item :title="tt('Type')" :after="typeName(form.type)" v-else></f7-list-item>
+        </f7-list>
+
+        <template v-if="form.isNew"><!-- search at the price provider -->
+            <f7-list strong inset dividers class="margin-vertical-half">
+                <f7-list-input type="text" clear-button autocomplete="off"
+                               :label="tt('assets.search')"
+                               :placeholder="form.type === 'stock' ? tt('assets.searchStockPlaceholder') : tt('assets.searchCryptoPlaceholder')"
+                               :info="searchError || (searching ? tt('assets.searching') : tt('assets.searchHint'))"
+                               :value="searchQuery"
+                               @input="searchAssets($event.target.value)"
+                               @input:clear="clearSearch"></f7-list-input>
+            </f7-list>
+            <f7-list strong inset dividers media-list class="margin-vertical-half" v-if="searchResults.length">
+                <f7-list-item link="#" no-chevron :key="`${item.symbol}|${item.providerId}`"
+                              :title="item.symbol" :subtitle="item.name" :text="describeSearchResult(item)"
+                              :class="{ 'disabled': isSearchResultAdded(item) }"
+                              @click="pickSearchResult(item)"
+                              v-for="item in searchResults"></f7-list-item>
+            </f7-list>
+        </template>
+
+        <f7-list strong inset dividers class="margin-vertical">
             <f7-list-input type="text" autocapitalize="characters" clear-button
                            :label="tt('assets.symbol')" :placeholder="form.type === 'stock' ? 'AAPL' : 'BTC'"
                            :info="tt('assets.symbolHint')" :disabled="!form.isNew"
@@ -53,15 +75,17 @@ import { useI18n } from '@/locales/helpers.ts';
 import { useI18nUIComponents, showLoading, hideLoading } from '@/lib/ui/mobile.ts';
 import {
     useAssetsPageBase,
+    useAssetSearch,
     newAssetForm,
     assetFormFrom,
     suggestProviderId,
+    applySearchResult,
     toCreateRequest
 } from '@/views/base/assets/AssetsPageBase.ts';
 import { useAssetsStore } from '@/stores/assets.ts';
 
 import type { AssetType } from '@/lib/assets.ts';
-import { ASSET_DEFAULT_DECIMALS, ASSET_MIN_DECIMALS, ASSET_MAX_DECIMALS } from '@/models/assets.ts';
+import { type AssetSearchResultItem, ASSET_DEFAULT_DECIMALS, ASSET_MIN_DECIMALS, ASSET_MAX_DECIMALS } from '@/models/assets.ts';
 
 const props = defineProps<{
     f7route: Router.Route;
@@ -79,6 +103,26 @@ const showTypeSheet = ref<boolean>(false);
 const form = ref(newAssetForm());
 const inUse = ref<boolean>(false);
 
+const {
+    query: searchQuery,
+    results: searchResults,
+    searching,
+    error: searchError,
+    isAdded: isSearchResultAdded,
+    describe: describeSearchResult,
+    search: searchAssets,
+    clear: clearSearch
+} = useAssetSearch(() => form.value.type);
+
+function pickSearchResult(item: AssetSearchResultItem): void {
+    if (isSearchResultAdded(item)) {
+        return;
+    }
+
+    applySearchResult(form.value, item);
+    clearSearch();
+}
+
 const canSave = computed<boolean>(() => {
     const decimals = Number(form.value.decimals);
     return !!form.value.symbol.trim() && !!form.value.providerId.trim() &&
@@ -92,6 +136,7 @@ function handleError(error: { processed?: boolean, message?: string }): void {
 }
 
 function setType(type: AssetType): void {
+    clearSearch();
     form.value.type = type;
     form.value.decimals = ASSET_DEFAULT_DECIMALS[type];
     suggestProviderId(form.value);

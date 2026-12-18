@@ -24,6 +24,15 @@ export interface AssetListResponse {
     readonly settings: AssetSettingsResponse;
 }
 
+export interface AssetSearchResultItem {
+    readonly symbol: string;
+    readonly type: AssetType;
+    readonly providerId: string;
+    readonly name: string;
+    readonly rank?: number;
+    readonly kind?: string;
+}
+
 export interface AssetCreateRequest {
     readonly symbol: string;
     readonly type: AssetType;

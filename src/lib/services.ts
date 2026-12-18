@@ -28,7 +28,8 @@ import type {
     AssetModifyRequest,
     AssetDeleteRequest,
     AssetSettingsUpdateRequest,
-    AssetSettingsResponse
+    AssetSettingsResponse,
+    AssetSearchResultItem
 } from '@/models/assets.ts'; // fork: assets
 
 import type {
@@ -1060,6 +1061,11 @@ export default {
     getAssets: ({ ignoreError }: { ignoreError?: boolean } = {}): ApiResponsePromise<AssetListResponse> => {
         return axios.get<ApiResponse<AssetListResponse>>('v1/assets/list.json', {
             ignoreError: !!ignoreError
+        } as ApiRequestConfig);
+    },
+    searchAssets: ({ type, query }: { type: string, query: string }): ApiResponsePromise<AssetSearchResultItem[]> => {
+        return axios.get<ApiResponse<AssetSearchResultItem[]>>(`v1/assets/search.json?type=${encodeURIComponent(type)}&query=${encodeURIComponent(query)}`, {
+            ignoreError: true
         } as ApiRequestConfig);
     },
     addAsset: (req: AssetCreateRequest): ApiResponsePromise<AssetInfoResponse> => {

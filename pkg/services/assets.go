@@ -23,6 +23,17 @@ const AssetWorkerTick = time.Minute
 // assetMinSecondsBetweenRefreshes protects the free price apis from repeated manual refreshes
 const assetMinSecondsBetweenRefreshes = 30
 
+// search results are cached: typing sends a request per pause and the free apis are rate limited
+const (
+	assetSearchCacheTtl        = 10 * time.Minute
+	assetSearchCacheMaxEntries = 200
+)
+
+type assetSearchCacheEntry struct {
+	results []*models.AssetSearchResultItem
+	expires time.Time
+}
+
 const assetLastErrorMaxLength = 255
 
 // AssetService represents the asset service (fork): catalogue of assets usable as account
@@ -37,6 +48,11 @@ type AssetService struct {
 	sourcesMutex sync.RWMutex
 	cryptoSource assets.PriceSource
 	stockSource  assets.PriceSource
+
+	searchMutex    sync.Mutex
+	cryptoSearcher assets.AssetSearcher
+	stockSearcher  assets.AssetSearcher
+	searchCache    map[string]*assetSearchCacheEntry
 }
 
 // Initialize an asset service singleton instance
@@ -72,6 +88,93 @@ func (s *AssetService) priceSource(assetType models.AssetType) assets.PriceSourc
 	}
 
 	return nil
+}
+
+// SetSearchers sets the providers searching crypto and stocks by text (nil disables the type)
+func (s *AssetService) SetSearchers(cryptoSearcher assets.AssetSearcher, stockSearcher assets.AssetSearcher) {
+	s.searchMutex.Lock()
+	defer s.searchMutex.Unlock()
+
+	s.cryptoSearcher = cryptoSearcher
+	s.stockSearcher = stockSearcher
+	s.searchCache = make(map[string]*assetSearchCacheEntry)
+}
+
+// SearchAssets finds assets of the type by name or symbol at the price provider, cached for a while
+func (s *AssetService) SearchAssets(c core.Context, assetType models.AssetType, query string) ([]*models.AssetSearchResultItem, error) {
+	if !assetType.IsValid() {
+		return nil, errs.ErrAssetTypeInvalid
+	}
+
+	query = strings.ToLower(strings.TrimSpace(query))
+	cacheKey := string(assetType) + "|" + query
+
+	s.searchMutex.Lock()
+	searcher := s.cryptoSearcher
+
+	if assetType == models.ASSET_TYPE_STOCK {
+		searcher = s.stockSearcher
+	}
+
+	if entry, ok := s.searchCache[cacheKey]; ok && time.Now().Before(entry.expires) {
+		s.searchMutex.Unlock()
+		return entry.results, nil
+	}
+
+	s.searchMutex.Unlock()
+
+	if searcher == nil {
+		if assetType == models.ASSET_TYPE_STOCK {
+			return nil, errs.ErrAssetStockPricesNotConfigured
+		}
+
+		return nil, errs.ErrAssetsNotEnabled
+	}
+
+	found, err := searcher.Search(c, query)
+
+	if err != nil {
+		log.Warnf(c, "[assets.SearchAssets] failed to search %s assets by \"%s\", because %s", assetType, query, err.Error())
+		return nil, errs.ErrAssetSearchFailed
+	}
+
+	results := make([]*models.AssetSearchResultItem, 0, len(found))
+
+	for _, item := range found {
+		if _, isCurrency := validators.AllCurrencyNames[item.Symbol]; isCurrency || !validators.IsValidAssetSymbol(item.Symbol) {
+			continue
+		}
+
+		results = append(results, &models.AssetSearchResultItem{
+			Symbol:     item.Symbol,
+			Type:       assetType,
+			ProviderId: normalizeAssetProviderId(assetType, item.ProviderId),
+			Name:       truncateAssetName(item.Name),
+			Rank:       item.Rank,
+			Kind:       item.Kind,
+		})
+	}
+
+	s.searchMutex.Lock()
+	defer s.searchMutex.Unlock()
+
+	if s.searchCache == nil {
+		s.searchCache = make(map[string]*assetSearchCacheEntry)
+	}
+
+	if len(s.searchCache) >= assetSearchCacheMaxEntries {
+		now := time.Now()
+
+		for key, entry := range s.searchCache {
+			if now.After(entry.expires) || len(s.searchCache) >= assetSearchCacheMaxEntries {
+				delete(s.searchCache, key)
+			}
+		}
+	}
+
+	s.searchCache[cacheKey] = &assetSearchCacheEntry{results: results, expires: time.Now().Add(assetSearchCacheTtl)}
+
+	return results, nil
 }
 
 // StockPricesConfigured returns whether the stock price provider has an api key
@@ -510,6 +613,17 @@ func normalizeAssetProviderId(assetType models.AssetType, providerId string) str
 	}
 
 	return strings.ToLower(providerId)
+}
+
+// truncateAssetName keeps a provider name within the 64 characters of the name column
+func truncateAssetName(name string) string {
+	runes := []rune(strings.TrimSpace(name))
+
+	if len(runes) <= 64 {
+		return string(runes)
+	}
+
+	return string(runes[:64])
 }
 
 func truncateAssetError(message string) string {

@@ -8,7 +8,7 @@ import { useExchangeRatesStore } from '@/stores/exchangeRates.ts';
 import { useDisplayCurrencyStore } from '@/stores/displayCurrency.ts';
 
 import type { AssetType } from '@/lib/assets.ts';
-import type { AssetInfoResponse, AssetCreateRequest } from '@/models/assets.ts';
+import type { AssetInfoResponse, AssetCreateRequest, AssetSearchResultItem } from '@/models/assets.ts';
 import { ASSET_DEFAULT_DECIMALS } from '@/models/assets.ts';
 
 import { parseBigDecimal } from '@/lib/numeral.ts';
@@ -61,6 +61,117 @@ export function suggestProviderId(form: AssetForm): void {
 
     const symbol = form.symbol.trim().toUpperCase();
     form.providerId = form.type === 'crypto' ? (KNOWN_COINGECKO_IDS[symbol] || '') : symbol;
+}
+
+// fills the form from a search result; decimals stay the default of the type
+export function applySearchResult(form: AssetForm, item: AssetSearchResultItem): void {
+    form.symbol = item.symbol;
+    form.providerId = item.providerId;
+    form.name = item.name;
+    form.providerIdTouched = true;
+}
+
+export const ASSET_SEARCH_MIN_LENGTH = 2;
+const ASSET_SEARCH_DEBOUNCE_MS = 400;
+
+// search as you type: debounced, answers to older queries are dropped
+export function useAssetSearch(getType: () => AssetType) {
+    const { tt, te } = useI18n();
+    const assetsStore = useAssetsStore();
+
+    const query = ref<string>('');
+    const results = ref<AssetSearchResultItem[]>([]);
+    const searching = ref<boolean>(false);
+    const error = ref<string>('');
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let sequence = 0;
+
+    function isAdded(item: AssetSearchResultItem): boolean {
+        return assetsStore.assets.some(asset => asset.symbol === item.symbol);
+    }
+
+    function describe(item: AssetSearchResultItem): string {
+        const details: string[] = [];
+
+        if (item.rank) {
+            details.push(`#${item.rank}`);
+        }
+
+        if (item.kind) {
+            details.push(item.kind);
+        }
+
+        if (item.type === 'crypto') {
+            details.push(item.providerId);
+        }
+
+        if (isAdded(item)) {
+            details.push(tt('assets.searchAlreadyAdded'));
+        }
+
+        return details.join(' · ');
+    }
+
+    function clear(): void {
+        if (timer) {
+            clearTimeout(timer);
+            timer = null;
+        }
+
+        sequence++;
+        query.value = '';
+        results.value = [];
+        searching.value = false;
+        error.value = '';
+    }
+
+    function search(text: string | null | undefined): void {
+        query.value = text || '';
+
+        if (timer) {
+            clearTimeout(timer);
+            timer = null;
+        }
+
+        const trimmed = query.value.trim();
+        const current = ++sequence;
+
+        if (trimmed.length < ASSET_SEARCH_MIN_LENGTH) {
+            results.value = [];
+            searching.value = false;
+            error.value = '';
+            return;
+        }
+
+        searching.value = true;
+
+        timer = setTimeout(() => {
+            assetsStore.searchAssets(getType(), trimmed).then(found => {
+                if (current === sequence) {
+                    results.value = found;
+                    error.value = '';
+                    searching.value = false;
+                }
+            }).catch(err => {
+                if (current === sequence) {
+                    results.value = [];
+                    error.value = te(err && err.error ? { error: err.error } : (err && err.message) || 'Unable to search assets');
+                    searching.value = false;
+                }
+            });
+        }, ASSET_SEARCH_DEBOUNCE_MS);
+    }
+
+    return {
+        query,
+        results,
+        searching,
+        error,
+        isAdded,
+        describe,
+        search,
+        clear
+    };
 }
 
 export function toCreateRequest(form: AssetForm): AssetCreateRequest {

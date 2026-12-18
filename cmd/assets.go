@@ -101,6 +101,14 @@ func startAssets(c *core.CliContext, config *settings.Config) {
 	}
 
 	services.Assets.SetPriceSources(cryptoSource, stockSource)
+
+	var stockSearcher assets.AssetSearcher
+
+	if stockSource != nil {
+		stockSearcher = stockSource.(*assets.FinnhubSource)
+	}
+
+	services.Assets.SetSearchers(cryptoSource, stockSearcher)
 	exchangerates.WrapCurrentDataSourceWithAssets()
 
 	go services.Assets.RunWorker(core.NewNullContext())
@@ -108,6 +116,7 @@ func startAssets(c *core.CliContext, config *settings.Config) {
 
 func bindAssetsApiRoutes(route *gin.RouterGroup, config *settings.Config) {
 	route.GET("/assets/list.json", bindApi(api.Assets.AssetListHandler, config))
+	route.GET("/assets/search.json", bindApi(api.Assets.AssetSearchHandler, config))
 	route.POST("/assets/add.json", bindApi(api.Assets.AssetCreateHandler, config))
 	route.POST("/assets/modify.json", bindApi(api.Assets.AssetModifyHandler, config))
 	route.POST("/assets/delete.json", bindApi(api.Assets.AssetDeleteHandler, config))

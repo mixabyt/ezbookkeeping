@@ -17,4 +17,5 @@ var (
 	ErrAssetInUse                    = NewNormalError(NormalSubcategoryAssets, 7, http.StatusBadRequest, "asset is used by an account")
 	ErrAssetRefreshIntervalInvalid   = NewNormalError(NormalSubcategoryAssets, 8, http.StatusBadRequest, "price refresh interval is invalid")
 	ErrAssetStockPricesNotConfigured = NewNormalError(NormalSubcategoryAssets, 9, http.StatusBadRequest, "stock price provider key is not configured on server")
+	ErrAssetSearchFailed             = NewNormalError(NormalSubcategoryAssets, 10, http.StatusBadGateway, "asset search is unavailable, try again in a minute")
 )

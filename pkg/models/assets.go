@@ -92,6 +92,22 @@ type AssetSettingsUpdateRequest struct {
 	RefreshIntervalMinutes int `json:"refreshIntervalMinutes" binding:"min=5,max=1440"`
 }
 
+// AssetSearchRequest represents all parameters of asset search request
+type AssetSearchRequest struct {
+	Type  AssetType `form:"type" binding:"required"`
+	Query string    `form:"query" binding:"required,min=2,max=64"`
+}
+
+// AssetSearchResultItem represents an asset found by the price provider, ready to be added
+type AssetSearchResultItem struct {
+	Symbol     string    `json:"symbol"`
+	Type       AssetType `json:"type"`
+	ProviderId string    `json:"providerId"`
+	Name       string    `json:"name"`
+	Rank       int       `json:"rank,omitempty"`
+	Kind       string    `json:"kind,omitempty"`
+}
+
 // AssetInfoResponse represents a view-object of asset
 type AssetInfoResponse struct {
 	Symbol           string    `json:"symbol"`

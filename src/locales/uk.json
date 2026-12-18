@@ -1379,7 +1379,8 @@
         "asset decimals are invalid": "Кількість знаків має бути від 2 до 8",
         "asset is used by an account": "Цей актив використовує рахунок",
         "price refresh interval is invalid": "Інтервал оновлення має бути від 5 хвилин до 24 годин",
-        "stock price provider key is not configured on server": "На сервері не налаштовано API-ключ Finnhub"
+        "stock price provider key is not configured on server": "На сервері не налаштовано API-ключ Finnhub",
+        "asset search is unavailable, try again in a minute": "Пошук зараз недоступний, спробуйте за хвилину"
     },
     "parameter": {
         "id": "ID",
@@ -3094,7 +3095,16 @@
             "step2": "Створіть рахунок із субрахунками (напр. «Криптовалюта») і по субрахунку на кожен актив, валюта субрахунку — актив.",
             "step3": "Купівлю записуйте переказом з картки в субрахунок: з одного боку сума з картки, з іншого — кількість.",
             "step4": "Ціни змінюють лише курси: підсумки йдуть за ринком, жодна транзакція не створюється."
-        }
+        },
+        "search": "Пошук",
+        "searchCryptoPlaceholder": "Назва або символ, напр. solana",
+        "searchStockPlaceholder": "Тікер або компанія, напр. Apple",
+        "searchHint": "Введіть щонайменше 2 символи й оберіть зі списку",
+        "searching": "Шукаю…",
+        "searchAlreadyAdded": "вже додано",
+        "chooseSubAccount": "Оберіть субрахунок",
+        "collapseSubAccounts": "Згорнути субрахунки",
+        "expandSubAccounts": "Розгорнути субрахунки"
     },
     "Unable to retrieve bank transactions": "Не вдалося отримати банківські транзакції",
     "Unable to retrieve bank sync settings": "Не вдалося отримати налаштування синхронізації",
@@ -3116,5 +3126,6 @@
     "Unable to save asset": "Не вдалося зберегти актив",
     "Unable to delete asset": "Не вдалося видалити актив",
     "Unable to refresh prices": "Не вдалося оновити ціни",
-    "Unable to save settings": "Не вдалося зберегти налаштування"
+    "Unable to save settings": "Не вдалося зберегти налаштування",
+    "Unable to search assets": "Не вдалося знайти активи"
 }

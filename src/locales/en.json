@@ -1379,7 +1379,8 @@
         "asset decimals are invalid": "Decimals must be from 2 to 8",
         "asset is used by an account": "An account uses this asset",
         "price refresh interval is invalid": "Refresh interval must be from 5 minutes to 24 hours",
-        "stock price provider key is not configured on server": "Finnhub API key is not configured on the server"
+        "stock price provider key is not configured on server": "Finnhub API key is not configured on the server",
+        "asset search is unavailable, try again in a minute": "Search is unavailable now, try again in a minute"
     },
     "parameter": {
         "id": "ID",
@@ -3094,7 +3095,16 @@
             "step2": "Create an account with sub-accounts (e.g. \"Crypto\") and one sub-account per asset, with the asset as its currency.",
             "step3": "Record a purchase as a transfer from your card to the sub-account: the card amount on one side, the quantity on the other.",
             "step4": "Prices only change exchange rates: totals follow the market, no transaction is ever created."
-        }
+        },
+        "search": "Search",
+        "searchCryptoPlaceholder": "Name or symbol, e.g. solana",
+        "searchStockPlaceholder": "Ticker or company, e.g. Apple",
+        "searchHint": "Type at least 2 characters and choose from the list",
+        "searching": "Searching…",
+        "searchAlreadyAdded": "already added",
+        "chooseSubAccount": "Choose sub-account",
+        "collapseSubAccounts": "Collapse sub-accounts",
+        "expandSubAccounts": "Expand sub-accounts"
     },
     "Unable to retrieve bank transactions": "Unable to retrieve bank transactions",
     "Unable to retrieve bank sync settings": "Unable to retrieve bank sync settings",
@@ -3116,5 +3126,6 @@
     "Unable to save asset": "Unable to save asset",
     "Unable to delete asset": "Unable to delete asset",
     "Unable to refresh prices": "Unable to refresh prices",
-    "Unable to save settings": "Unable to save settings"
+    "Unable to save settings": "Unable to save settings",
+    "Unable to search assets": "Unable to search assets"
 }

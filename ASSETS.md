@@ -73,6 +73,18 @@ Hooks in upstream files (each marked `fork: assets` or `fork: display currency`)
 - navigation: `src/router/*.ts`, `src/components/desktop/MainPageLayout.vue`, `src/views/mobile/SettingsPage.vue`,
   `src/lib/services.ts`, `src/lib/server_settings.ts`, `src/locales/{en,uk}.json` (`assets.*`, `error.*`).
 
+## UI details
+
+- **Search when adding an asset**: `GET /api/v1/assets/search.json?type=crypto|stock&query=…` asks CoinGecko
+  `/search` (coins) or Finnhub `/search?exchange=US` (stocks) on the server (the Finnhub key never leaves it),
+  normalizes symbols like asset codes, drops ISO codes and caches answers for 10 minutes (200 entries).
+  The pages search as you type (debounce 400 ms) and fill code, price id and name from the chosen result.
+- **Display currency** offers only UAH, USD and EUR (plus the default currency of the user); an older choice
+  outside the list falls back to the default currency.
+- **Mobile account list**: sub-accounts are collapsed by default and expanded with the chevron next to the
+  balance (`views/base/accounts/SubAccountCollapseBase.ts`, per device). "More" on an account with sub-accounts
+  first asks which sub-account, then shows the usual actions for it.
+
 ## Known limits
 
 - Server-side exports (CSV/XLSX), MCP tools and AI features read every amount as hundredths: asset amounts

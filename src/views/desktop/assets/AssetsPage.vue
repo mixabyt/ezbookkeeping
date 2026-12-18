@@ -118,6 +118,21 @@
                                           :disabled="!form.isNew || submitting"
                                           v-model="form.type" @update:model-value="onTypeChanged" />
                             </v-col>
+                            <v-col cols="12" v-if="form.isNew">
+                                <v-autocomplete :label="tt('assets.search')" :placeholder="form.type === 'stock' ? tt('assets.searchStockPlaceholder') : tt('assets.searchCryptoPlaceholder')"
+                                                :items="searchResults" item-title="symbol" :item-value="searchItemKey" return-object no-filter clearable
+                                                :loading="searching" :disabled="submitting"
+                                                :no-data-text="searchQuery.trim().length < ASSET_SEARCH_MIN_LENGTH ? tt('assets.searchHint') : (searchError || (searching ? tt('assets.searching') : tt('No results')))"
+                                                :prepend-inner-icon="mdiMagnify"
+                                                :model-value="null"
+                                                @update:search="searchAssets"
+                                                @update:model-value="pickSearchResult">
+                                    <template #item="{ props: itemProps, item }">
+                                        <v-list-item v-bind="itemProps" :title="`${item.symbol} — ${item.name}`" :subtitle="describeSearchResult(item)"
+                                                     :disabled="isSearchResultAdded(item)" />
+                                    </template>
+                                </v-autocomplete>
+                            </v-col>
                             <v-col cols="12" md="6">
                                 <v-text-field :label="tt('assets.symbol')" :placeholder="form.type === 'stock' ? 'AAPL' : 'BTC'"
                                               :disabled="!form.isNew || submitting" :hint="tt('assets.symbolHint')" persistent-hint
@@ -166,21 +181,25 @@ import { ref, computed, useTemplateRef } from 'vue';
 import { useI18n } from '@/locales/helpers.ts';
 import {
     useAssetsPageBase,
+    useAssetSearch,
     newAssetForm,
     assetFormFrom,
     suggestProviderId,
-    toCreateRequest
+    applySearchResult,
+    toCreateRequest,
+    ASSET_SEARCH_MIN_LENGTH
 } from '@/views/base/assets/AssetsPageBase.ts';
 import { useAssetsStore } from '@/stores/assets.ts';
 
 import type { AssetType } from '@/lib/assets.ts';
-import { type AssetInfoResponse, ASSET_DEFAULT_DECIMALS, ASSET_MIN_DECIMALS, ASSET_MAX_DECIMALS } from '@/models/assets.ts';
+import { type AssetInfoResponse, type AssetSearchResultItem, ASSET_DEFAULT_DECIMALS, ASSET_MIN_DECIMALS, ASSET_MAX_DECIMALS } from '@/models/assets.ts';
 
 import {
     mdiRefresh,
     mdiPencilOutline,
     mdiDeleteOutline,
-    mdiAlertOutline
+    mdiAlertOutline,
+    mdiMagnify
 } from '@mdi/js';
 
 type ConfirmDialogType = InstanceType<typeof ConfirmDialog>;
@@ -215,6 +234,27 @@ const refreshing = ref<boolean>(false);
 const editingInUse = ref<boolean>(false);
 const form = ref(newAssetForm());
 
+const {
+    query: searchQuery,
+    results: searchResults,
+    searching,
+    error: searchError,
+    isAdded: isSearchResultAdded,
+    describe: describeSearchResult,
+    search: searchAssets,
+    clear: clearSearch
+} = useAssetSearch(() => form.value.type);
+
+function searchItemKey(item: AssetSearchResultItem): string {
+    return `${item.symbol}|${item.providerId}`;
+}
+
+function pickSearchResult(item: AssetSearchResultItem | null): void {
+    if (item && !isSearchResultAdded(item)) {
+        applySearchResult(form.value, item);
+    }
+}
+
 const canSave = computed<boolean>(() => {
     const decimals = Number(form.value.decimals);
     return !!form.value.symbol.trim() && !!form.value.providerId.trim() &&
@@ -226,6 +266,7 @@ function showError(error: unknown): void {
 }
 
 function openAdd(): void {
+    clearSearch();
     form.value = newAssetForm();
     editingInUse.value = false;
     showDialog.value = true;
@@ -238,6 +279,7 @@ function openEdit(asset: AssetInfoResponse): void {
 }
 
 function onTypeChanged(type: AssetType): void {
+    clearSearch();
     form.value.decimals = ASSET_DEFAULT_DECIMALS[type];
     suggestProviderId(form.value);
 }

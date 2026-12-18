@@ -16,8 +16,10 @@ import type {
     AssetListResponse,
     AssetSettingsResponse,
     AssetCreateRequest,
-    AssetModifyRequest
+    AssetModifyRequest,
+    AssetSearchResultItem
 } from '@/models/assets.ts';
+import type { AssetType } from '@/lib/assets.ts';
 
 // how often an open app checks whether asset rates are stale (no request unless they are)
 const RATES_CHECK_INTERVAL_MS = 60 * 1000;
@@ -108,6 +110,10 @@ export const useAssetsStore = defineStore('assets', () => {
         return call(services.getAssets({ ignoreError: true }), 'Unable to retrieve assets').then(applyList);
     }
 
+    function searchAssets(type: AssetType, query: string): Promise<AssetSearchResultItem[]> {
+        return call(services.searchAssets({ type, query }), 'Unable to search assets');
+    }
+
     function addAsset(req: AssetCreateRequest): Promise<AssetInfoResponse> {
         return call(services.addAsset(req), 'Unable to add asset').then(asset => {
             return loadAssets().then(() => asset);
@@ -153,6 +159,7 @@ export const useAssetsStore = defineStore('assets', () => {
         // functions
         initialize,
         loadAssets,
+        searchAssets,
         addAsset,
         modifyAsset,
         deleteAsset,

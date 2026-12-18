@@ -79,6 +79,28 @@ func (a *AssetsApi) getAssetList(c *core.WebContext) (*models.AssetListResponse,
 	return response, nil
 }
 
+// AssetSearchHandler finds assets by name or symbol at the price provider
+func (a *AssetsApi) AssetSearchHandler(c *core.WebContext) (any, *errs.Error) {
+	if err := a.checkEnabled(); err != nil {
+		return nil, err
+	}
+
+	var req models.AssetSearchRequest
+
+	if err := c.ShouldBindQuery(&req); err != nil {
+		log.Warnf(c, "[assets.AssetSearchHandler] parse request failed, because %s", err.Error())
+		return nil, errs.NewIncompleteOrIncorrectSubmissionError(err)
+	}
+
+	results, err := a.assets.SearchAssets(c, req.Type, req.Query)
+
+	if err != nil {
+		return nil, errs.Or(err, errs.ErrOperationFailed)
+	}
+
+	return results, nil
+}
+
 // AssetCreateHandler adds an asset
 func (a *AssetsApi) AssetCreateHandler(c *core.WebContext) (any, *errs.Error) {
 	if err := a.checkEnabled(); err != nil {

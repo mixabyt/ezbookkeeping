@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/mayswind/ezbookkeeping/pkg/assets"
 	"github.com/mayswind/ezbookkeeping/pkg/core"
 	"github.com/mayswind/ezbookkeeping/pkg/datastore"
 	"github.com/mayswind/ezbookkeeping/pkg/errs"
@@ -269,4 +270,41 @@ func TestAssets_WorkerRefreshesOnRequest(t *testing.T) {
 
 	stop()
 	<-done
+}
+
+type fakeSearcher struct {
+	results []assets.SearchResult
+	err     error
+	calls   int
+}
+
+func (f *fakeSearcher) Search(c core.Context, query string) ([]assets.SearchResult, error) {
+	f.calls++
+	return f.results, f.err
+}
+
+func TestAssets_SearchCachesAndFilters(t *testing.T) {
+	c, s, _, _ := setupAssetsTest(t, "key")
+	crypto := &fakeSearcher{results: []assets.SearchResult{
+		{Symbol: "SOL", ProviderId: "Solana", Name: "Solana", Rank: 7},
+		{Symbol: "USD", ProviderId: "usd-coin-fake", Name: "Fake"}, // an iso code is never offered
+		{Symbol: "", ProviderId: "empty", Name: "Empty"},
+	}}
+	s.SetSearchers(crypto, nil)
+
+	results, err := s.SearchAssets(c, models.ASSET_TYPE_CRYPTO, " SOL ")
+	require.NoError(t, err)
+	require.Len(t, results, 1)
+	assert.Equal(t, &models.AssetSearchResultItem{Symbol: "SOL", Type: models.ASSET_TYPE_CRYPTO, ProviderId: "solana", Name: "Solana", Rank: 7}, results[0])
+
+	_, err = s.SearchAssets(c, models.ASSET_TYPE_CRYPTO, "sol")
+	require.NoError(t, err)
+	assert.Equal(t, 1, crypto.calls, "same query (case and spaces ignored) comes from the cache")
+
+	_, err = s.SearchAssets(c, models.ASSET_TYPE_STOCK, "apple")
+	assert.ErrorIs(t, err, errs.ErrAssetStockPricesNotConfigured)
+
+	crypto.err = errors.New("response code is 429")
+	_, err = s.SearchAssets(c, models.ASSET_TYPE_CRYPTO, "eth")
+	assert.ErrorIs(t, err, errs.ErrAssetSearchFailed)
 }
