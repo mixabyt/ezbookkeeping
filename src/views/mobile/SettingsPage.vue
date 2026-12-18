@@ -72,6 +72,8 @@
                 </template>
             </f7-list-item>
 
+            <f7-list-item :title="tt('assets.title')" link="/assets" v-if="assetsEnabled"></f7-list-item><!-- fork: assets -->
+
             <f7-list-item :title="tt('Exchange Rates Data')" :after="exchangeRatesLastUpdateDate" link="/exchange_rates"></f7-list-item>
 
             <f7-list-item :title="tt('Preferences')" link="/settings/preferences"></f7-list-item>
@@ -117,6 +119,7 @@ import { useSettingsStore } from '@/stores/setting.ts';
 import { useUserStore } from '@/stores/user.ts';
 import { useExchangeRatesStore } from '@/stores/exchangeRates.ts';
 import { useBankSyncStore } from '@/stores/bankSync.ts';
+import { isAssetsEnabled } from '@/lib/server_settings.ts'; // fork: assets
 
 import { findNameByValue } from '@/lib/common.ts';
 import { parseDateTimeFromUnixTime } from '@/lib/datetime.ts';
@@ -137,6 +140,7 @@ const settingsStore = useSettingsStore();
 const userStore = useUserStore();
 const exchangeRatesStore = useExchangeRatesStore();
 const bankSyncStore = useBankSyncStore(); // fork: bank sync
+const assetsEnabled = isAssetsEnabled(); // fork: assets
 
 const version = `${getClientDisplayVersion()}`;
 

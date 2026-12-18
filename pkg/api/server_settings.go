@@ -51,6 +51,7 @@ func (a *ServerSettingsApi) ServerSettingsJavascriptHandler(c *core.WebContext) 
 	a.appendBooleanSetting(builder, "e", config.EnableDataExport)
 	a.appendBooleanSetting(builder, "i", config.EnableDataImport)
 	a.appendBooleanSetting(builder, "bs", config.BankSync.Enabled) // fork: bank sync
+	a.appendBooleanSetting(builder, "as", config.Assets.Enabled)   // fork: assets
 
 	a.appendStringSetting(builder, "op", config.OAuth2Provider)
 

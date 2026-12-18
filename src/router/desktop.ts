@@ -44,6 +44,7 @@ import BrowserCacheSettingPage from '@/views/desktop/settings/BrowserCacheSettin
 
 import ExchangeRatesListPage from '@/views/desktop/exchangerates/ListPage.vue';
 import BankSyncPage from '@/views/desktop/banksync/BankSyncPage.vue'; // fork: bank sync
+import AssetsPage from '@/views/desktop/assets/AssetsPage.vue'; // fork: assets
 
 function checkLogin(): NavigationGuardReturn {
     if (!isUserLogined()) {
@@ -157,6 +158,12 @@ const router = createRouter({
                 initStartTime: route.query['startTime'],
                 initEndTime: route.query['endTime']
             })
+        },
+        {
+            // fork: assets
+            path: '/assets',
+            component: AssetsPage,
+            beforeEnter: checkLogin
         },
         {
             // fork: bank sync

@@ -37,6 +37,7 @@ import { useUserStore } from '@/stores/user.ts';
 import { useAccountsStore } from '@/stores/account.ts';
 import { useOverviewStore } from '@/stores/overview.ts';
 import { useExchangeRatesStore } from '@/stores/exchangeRates.ts';
+import { useDisplayCurrencyStore } from '@/stores/displayCurrency.ts'; // fork: display currency
 
 import { entries } from '@/core/base.ts';
 import type { BigDecimal } from '@/core/numeral.ts';
@@ -71,7 +72,7 @@ const overviewStore = useOverviewStore();
 const exchangeRatesStore = useExchangeRatesStore();
 
 const showAmountInHomePage = computed<boolean>(() => settingsStore.appSettings.showAmountInHomePage);
-const defaultCurrency = computed<string>(() => userStore.currentUserDefaultCurrency);
+const defaultCurrency = computed<string>(() => useDisplayCurrencyStore().currency); // fork: display currency
 
 const startTime = computed<number>(() => getUnixTimeBeforeUnixTime(overviewStore.transactionDataRange.thisMonth.startTime, props.months - 1, 'months'));
 const endTime = computed<number>(() => overviewStore.transactionDataRange.thisMonth.endTime);

@@ -2,7 +2,10 @@
     <main-page-layout nav-items-class="account-category-tabs my-3">
         <template #nav-items>
             <div class="mx-2 mb-2">
-                <span class="text-body-medium">{{ tt('Net assets') }}</span>
+                <div class="d-flex align-center justify-space-between"><!-- fork: display currency -->
+                    <span class="text-body-medium">{{ tt('Net assets') }}</span>
+                    <display-currency-switch density="compact" />
+                </div>
                 <div class="text-body-large text-income text-truncate mt-1 mb-2">
                     <span v-if="!loading || allAccountCount > 0">{{ netAssets }}</span>
                     <span v-else-if="loading && allAccountCount <= 0">
@@ -337,6 +340,7 @@
 </template>
 
 <script setup lang="ts">
+import DisplayCurrencySwitch from '@/components/desktop/DisplayCurrencySwitch.vue'; // fork: display currency
 import ConfirmDialog from '@/components/desktop/ConfirmDialog.vue';
 import SnackBar from '@/components/desktop/SnackBar.vue';
 import EditDialog from './list/dialogs/EditDialog.vue';

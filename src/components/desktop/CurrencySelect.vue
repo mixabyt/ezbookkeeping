@@ -56,6 +56,7 @@ const props = defineProps<{
     label?: string;
     placeholder?: string;
     withNotSet?: boolean;
+    withAssets?: boolean; // fork: assets as account currencies
     modelValue: string;
 }>();
 
@@ -65,7 +66,7 @@ const emit = defineEmits<{
 
 const { tt, getAllCurrencies } = useI18n();
 
-const allCurrencies = computed<LocalizedCurrencyInfo[]>(() => getAllCurrencies(props.withNotSet));
+const allCurrencies = computed<LocalizedCurrencyInfo[]>(() => getAllCurrencies(props.withNotSet, props.withAssets));
 
 const currentCurrencyValue = computed<string | null>({
     get: () => props.modelValue,

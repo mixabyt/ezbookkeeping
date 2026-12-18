@@ -1369,7 +1369,17 @@
         "monobank rejected the webhook url": "Monobank could not reach the webhook URL",
         "monobank is unavailable": "Monobank is unavailable, try again later",
         "category type does not match transaction direction": "Category type does not match the transaction (expense or income)",
-        "merchant description is empty": "Merchant description is empty"
+        "merchant description is empty": "Merchant description is empty",
+        "assets are not enabled": "Assets are not enabled",
+        "asset symbol is invalid": "Code may contain only Latin capital letters, digits, dot and dash (up to 10)",
+        "asset symbol is already a currency code": "This code is already a currency",
+        "asset already exists": "Such asset already exists",
+        "asset not found": "Asset is not found",
+        "asset type is invalid": "Asset type is invalid",
+        "asset decimals are invalid": "Decimals must be from 2 to 8",
+        "asset is used by an account": "An account uses this asset",
+        "price refresh interval is invalid": "Refresh interval must be from 5 minutes to 24 hours",
+        "stock price provider key is not configured on server": "Finnhub API key is not configured on the server"
     },
     "parameter": {
         "id": "ID",
@@ -3044,6 +3054,48 @@
             "view": "View"
         }
     },
+    "assets": {
+        "title": "Assets",
+        "add": "Add Asset",
+        "edit": "Edit Asset",
+        "symbol": "Code",
+        "symbolHint": "Shown as the currency of accounts, e.g. BTC or AAPL",
+        "providerId": "Price ID",
+        "providerIdCryptoHint": "CoinGecko coin id: bitcoin, ethereum, binancecoin…",
+        "providerIdStockHint": "US ticker on Finnhub, e.g. AAPL",
+        "decimals": "Decimals",
+        "decimalsHint": "How precise quantities are: 8 for crypto, 4 for fractional shares",
+        "decimalsLocked": "An account uses this asset, decimals cannot change",
+        "priceUsd": "Price, USD",
+        "unitValue": "1 unit in {currency}",
+        "priceUpdated": "Price Updated",
+        "refreshInterval": "Price Refresh Interval",
+        "lastRefresh": "Last Refresh",
+        "refreshNow": "Refresh Now",
+        "intervalMinutes": "Every {count} min",
+        "intervalHours": "Every {count} h",
+        "type": {
+            "crypto": "Crypto",
+            "stock": "Stock"
+        },
+        "empty": "No assets yet. Add BTC, ETH or a stock ticker to use it as the currency of an account.",
+        "notEnabled": "Assets are not enabled on the server.",
+        "stockPricesNotConfigured": "Stock prices need a Finnhub API key on the server (EBK_ASSETS_FINNHUB_API_KEY).",
+        "inUseCannotDelete": "Used by an account, cannot be deleted",
+        "deleteQuestion": "Delete asset {symbol}?",
+        "deleted": "Asset has been deleted",
+        "saved": "Saved",
+        "pricesRefreshed": "Prices have been refreshed",
+        "displayCurrency": "Display Currency",
+        "defaultCurrency": "default",
+        "howTo": {
+            "title": "How to use",
+            "step1": "Add every asset you hold here: its code becomes a currency.",
+            "step2": "Create an account with sub-accounts (e.g. \"Crypto\") and one sub-account per asset, with the asset as its currency.",
+            "step3": "Record a purchase as a transfer from your card to the sub-account: the card amount on one side, the quantity on the other.",
+            "step4": "Prices only change exchange rates: totals follow the market, no transaction is ever created."
+        }
+    },
     "Unable to retrieve bank transactions": "Unable to retrieve bank transactions",
     "Unable to retrieve bank sync settings": "Unable to retrieve bank sync settings",
     "Unable to save bank sync settings": "Unable to save bank sync settings",
@@ -3058,5 +3110,11 @@
     "Unable to add merchant rule": "Unable to add merchant rule",
     "Unable to save merchant rule": "Unable to save merchant rule",
     "Unable to retrieve bank account mappings": "Unable to retrieve bank account mappings",
-    "Unable to save bank account mapping": "Unable to save bank account mapping"
+    "Unable to save bank account mapping": "Unable to save bank account mapping",
+    "Unable to retrieve assets": "Unable to retrieve assets",
+    "Unable to add asset": "Unable to add asset",
+    "Unable to save asset": "Unable to save asset",
+    "Unable to delete asset": "Unable to delete asset",
+    "Unable to refresh prices": "Unable to refresh prices",
+    "Unable to save settings": "Unable to save settings"
 }

@@ -2,6 +2,7 @@ import { ref, computed } from 'vue';
 import { defineStore } from 'pinia';
 
 import { useSettingsStore } from './setting.ts';
+import { useAssetsStore } from './assets.ts'; // fork: assets
 
 import { type BeforeResolveFunction, itemAndIndex } from '@/core/base.ts';
 import type { BigDecimal } from '@/core/numeral.ts';
@@ -19,6 +20,7 @@ import {
     getCurrentUnixTime
 } from '@/lib/datetime.ts';
 import { getExchangedAmountByRate } from '@/lib/numeral.ts';
+import { getAmountScale, isAssetRatesStale } from '@/lib/assets.ts'; // fork: assets
 
 import logger from '@/lib/logger.ts';
 import services from '@/lib/services.ts';
@@ -171,6 +173,8 @@ export const useExchangeRatesStore = defineStore('exchangeRates', () => {
     }
 
     function autoUpdateExchangeRatesData(): void {
+        useAssetsStore().initialize(); // fork: assets (registry of decimals, price refresh timer)
+
         if (settingsStore.appSettings.autoUpdateExchangeRatesData) {
             getLatestExchangeRates({ silent: true, force: false });
         }
@@ -180,7 +184,8 @@ export const useExchangeRatesStore = defineStore('exchangeRates', () => {
         const currentExchangeRateData = latestExchangeRates.value;
         const now = getCurrentUnixTime();
 
-        if (!force) {
+        // fork: with assets the daily cache is too coarse, their prices refresh every few minutes
+        if (!force && !isAssetRatesStale(currentExchangeRateData?.time, now)) {
             if (currentExchangeRateData && currentExchangeRateData.time && currentExchangeRateData.data && isUnixTimeYearMonthDayEquals(currentExchangeRateData.data.updateTime, now)) {
                 return Promise.resolve(currentExchangeRateData.data);
             }
@@ -324,7 +329,17 @@ export const useExchangeRatesStore = defineStore('exchangeRates', () => {
             return null;
         }
 
-        return getExchangedAmountByRate(amount, fromCurrencyExchangeRate.rate, toCurrencyExchangeRate.rate);
+        const exchangedAmount = getExchangedAmountByRate(amount, fromCurrencyExchangeRate.rate, toCurrencyExchangeRate.rate);
+
+        // fork: stored amounts of assets have more decimals than fiat (lib/assets.ts)
+        const fromScale = getAmountScale(fromCurrency);
+        const toScale = getAmountScale(toCurrency);
+
+        if (!exchangedAmount || fromScale === toScale) {
+            return exchangedAmount;
+        }
+
+        return exchangedAmount.multiply(toScale).divide(fromScale);
     }
 
     return {

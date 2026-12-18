@@ -403,6 +403,7 @@ type Config struct {
 
 	// Bank sync (fork)
 	BankSync BankSyncConfig
+	Assets   AssetsConfig // fork: assets as account currencies
 
 	// Secret
 	SecretKeyNoSet                        bool
@@ -638,6 +639,12 @@ func LoadConfiguration(configFilePath string) (*Config, error) {
 	}
 
 	err = loadBankSyncConfiguration(config, cfgFile, "bank_sync")
+
+	if err != nil {
+		return nil, err
+	}
+
+	err = loadAssetsConfiguration(config, cfgFile, "assets")
 
 	if err != nil {
 		return nil, err

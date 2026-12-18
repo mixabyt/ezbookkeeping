@@ -21,6 +21,15 @@ import type {
     BankSyncAccountMappingInfoResponse,
     BankSyncAccountMappingSaveRequest
 } from '@/models/bank_sync.ts';
+import type {
+    AssetListResponse,
+    AssetInfoResponse,
+    AssetCreateRequest,
+    AssetModifyRequest,
+    AssetDeleteRequest,
+    AssetSettingsUpdateRequest,
+    AssetSettingsResponse
+} from '@/models/assets.ts'; // fork: assets
 
 import type {
     ApplicationCloudSetting
@@ -1046,6 +1055,27 @@ export default {
         } else {
             return pictureUrl + '?' + params.join('&');
         }
+    },
+    // fork: assets
+    getAssets: ({ ignoreError }: { ignoreError?: boolean } = {}): ApiResponsePromise<AssetListResponse> => {
+        return axios.get<ApiResponse<AssetListResponse>>('v1/assets/list.json', {
+            ignoreError: !!ignoreError
+        } as ApiRequestConfig);
+    },
+    addAsset: (req: AssetCreateRequest): ApiResponsePromise<AssetInfoResponse> => {
+        return axios.post<ApiResponse<AssetInfoResponse>>('v1/assets/add.json', req);
+    },
+    modifyAsset: (req: AssetModifyRequest): ApiResponsePromise<AssetInfoResponse> => {
+        return axios.post<ApiResponse<AssetInfoResponse>>('v1/assets/modify.json', req);
+    },
+    deleteAsset: (req: AssetDeleteRequest): ApiResponsePromise<boolean> => {
+        return axios.post<ApiResponse<boolean>>('v1/assets/delete.json', req);
+    },
+    updateAssetSettings: (req: AssetSettingsUpdateRequest): ApiResponsePromise<AssetSettingsResponse> => {
+        return axios.post<ApiResponse<AssetSettingsResponse>>('v1/assets/settings/update.json', req);
+    },
+    refreshAssetPrices: (): ApiResponsePromise<AssetListResponse> => {
+        return axios.post<ApiResponse<AssetListResponse>>('v1/assets/prices/refresh.json');
     },
     // fork: bank sync
     getBankSyncSettings: (): ApiResponsePromise<BankSyncSettingsResponse> => {

@@ -81,12 +81,13 @@ import {
 
 import { NumeralSystem, DecimalSeparator } from '@/core/numeral.ts';
 import type { CurrencyPrependAndAppendText } from '@/core/currency.ts';
-import { DEFAULT_DECIMAL_NUMBER_COUNT, AMOUNT_FACTOR } from '@/consts/numeral.ts';
+import { AMOUNT_FACTOR } from '@/consts/numeral.ts';
 import { TRANSACTION_MIN_AMOUNT, TRANSACTION_MAX_AMOUNT } from '@/consts/transaction.ts';
 
 import { isNumber, replaceAll } from '@/lib/common.ts';
 import { parseBigDecimal } from '@/lib/numeral.ts';
 import { evaluateExpressionToAmount } from '@/lib/evaluator.ts';
+import { getAmountDecimals, getAmountScale } from '@/lib/assets.ts'; // fork: assets
 import type { ComponentDensity, InputVariant } from '@/lib/ui/desktop.ts';
 import logger from '@/lib/logger.ts';
 
@@ -129,9 +130,14 @@ const {
     currentValue,
     onKeyUpDown,
     onPaste
-} = useCommonNumberInputBase(props, emit, DEFAULT_DECIMAL_NUMBER_COUNT, getInitedFormattedValue(props.modelValue, props.flipNegative), parseAmountFromLocalizedNumerals, getFormattedValue, getValidFormattedValue);
+} = useCommonNumberInputBase(props, emit, () => getAmountDecimals(props.currency), getInitedFormattedValue(props.modelValue, props.flipNegative), parseCurrentAmount, getFormattedValue, getValidFormattedValue); // fork: assets
 
 const snackbar = useTemplateRef<SnackBarType>('snackbar');
+
+// fork: assets have more than 2 decimals, so parsing depends on the currency
+function parseCurrentAmount(value: string): number {
+    return parseAmountFromLocalizedNumerals(value, props.currency);
+}
 
 const rules = [
     (v: string) => {
@@ -140,7 +146,7 @@ const rules = [
         }
 
         try {
-            const val = parseAmountFromLocalizedNumerals(v);
+            const val = parseCurrentAmount(v);
 
             if (Number.isNaN(val) || !Number.isFinite(val)) {
                 return tt('Amount value is not number');
@@ -225,7 +231,7 @@ function calculateFormula(): void {
     finalFormula = numeralSystem.value.replaceLocalizedDigitsToWesternArabicDigits(finalFormula);
 
     try {
-        const calculatedAmount: number | undefined = evaluateExpressionToAmount(finalFormula)?.toSafeIntegerNumber();
+        const calculatedAmount: number | undefined = evaluateExpressionToAmount(finalFormula, getAmountScale(props.currency))?.toSafeIntegerNumber(); // fork: assets
 
         if (isNumber(calculatedAmount)) {
             const textualValue = getFormattedValue(calculatedAmount);
@@ -298,8 +304,9 @@ function getFormattedValue(value: number): string {
 }
 
 function getDisplayCurrencyPrependAndAppendText(): CurrencyPrependAndAppendText | null {
-    const numericCurrentValue = parseAmountFromLocalizedNumerals(currentValue.value);
-    const isPlural = numericCurrentValue !== AMOUNT_FACTOR && numericCurrentValue !== -AMOUNT_FACTOR;
+    const numericCurrentValue = parseCurrentAmount(currentValue.value);
+    const oneUnit = AMOUNT_FACTOR * getAmountScale(props.currency); // fork: assets
+    const isPlural = numericCurrentValue !== oneUnit && numericCurrentValue !== -oneUnit;
 
     return getAmountPrependAndAppendText(props.currency, isPlural);
 }
@@ -325,7 +332,7 @@ watch(() => props.modelValue, (newValue) => {
         newValue = -newValue;
     }
 
-    const numericCurrentValue = parseAmountFromLocalizedNumerals(currentValue.value);
+    const numericCurrentValue = parseCurrentAmount(currentValue.value);
 
     if (newValue !== numericCurrentValue) {
         const newStringValue = getFormattedValue(newValue);
@@ -369,7 +376,7 @@ watch(currentValue, (newValue) => {
     if (finalValue !== newValue) {
         currentValue.value = finalValue;
     } else {
-        let value: number = parseAmountFromLocalizedNumerals(finalValue);
+        let value: number = parseCurrentAmount(finalValue);
 
         if (Number.isNaN(value) || !Number.isFinite(value)) {
             value = 0;

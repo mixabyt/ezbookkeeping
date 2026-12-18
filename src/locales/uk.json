@@ -1369,7 +1369,17 @@
         "monobank rejected the webhook url": "Monobank не зміг перевірити адресу вебхука",
         "monobank is unavailable": "Monobank недоступний, спробуйте пізніше",
         "category type does not match transaction direction": "Тип категорії не збігається з транзакцією (витрата чи дохід)",
-        "merchant description is empty": "Опис продавця порожній"
+        "merchant description is empty": "Опис продавця порожній",
+        "assets are not enabled": "Активи не ввімкнені",
+        "asset symbol is invalid": "Код може містити лише великі латинські літери, цифри, крапку й дефіс (до 10)",
+        "asset symbol is already a currency code": "Такий код уже є валютою",
+        "asset already exists": "Такий актив уже існує",
+        "asset not found": "Актив не знайдено",
+        "asset type is invalid": "Невірний тип активу",
+        "asset decimals are invalid": "Кількість знаків має бути від 2 до 8",
+        "asset is used by an account": "Цей актив використовує рахунок",
+        "price refresh interval is invalid": "Інтервал оновлення має бути від 5 хвилин до 24 годин",
+        "stock price provider key is not configured on server": "На сервері не налаштовано API-ключ Finnhub"
     },
     "parameter": {
         "id": "ID",
@@ -3044,6 +3054,48 @@
             "view": "Переглянути"
         }
     },
+    "assets": {
+        "title": "Активи",
+        "add": "Додати актив",
+        "edit": "Редагувати актив",
+        "symbol": "Код",
+        "symbolHint": "Показується як валюта рахунків, напр. BTC або AAPL",
+        "providerId": "ID ціни",
+        "providerIdCryptoHint": "ID монети в CoinGecko: bitcoin, ethereum, binancecoin…",
+        "providerIdStockHint": "Тікер США у Finnhub, напр. AAPL",
+        "decimals": "Знаків після коми",
+        "decimalsHint": "Точність кількості: 8 для крипти, 4 для дробових акцій",
+        "decimalsLocked": "Актив використовує рахунок, кількість знаків змінити не можна",
+        "priceUsd": "Ціна, USD",
+        "unitValue": "1 одиниця в {currency}",
+        "priceUpdated": "Ціну оновлено",
+        "refreshInterval": "Оновлення цін",
+        "lastRefresh": "Останнє оновлення",
+        "refreshNow": "Оновити зараз",
+        "intervalMinutes": "Кожні {count} хв",
+        "intervalHours": "Кожні {count} год",
+        "type": {
+            "crypto": "Криптовалюта",
+            "stock": "Акція"
+        },
+        "empty": "Активів ще немає. Додайте BTC, ETH або тікер акції, щоб використати його як валюту рахунку.",
+        "notEnabled": "Активи не ввімкнені на сервері.",
+        "stockPricesNotConfigured": "Для цін акцій потрібен API-ключ Finnhub на сервері (EBK_ASSETS_FINNHUB_API_KEY).",
+        "inUseCannotDelete": "Використовується рахунком, видалити не можна",
+        "deleteQuestion": "Видалити актив {symbol}?",
+        "deleted": "Актив видалено",
+        "saved": "Збережено",
+        "pricesRefreshed": "Ціни оновлено",
+        "displayCurrency": "Валюта відображення",
+        "defaultCurrency": "за замовчуванням",
+        "howTo": {
+            "title": "Як користуватися",
+            "step1": "Додайте тут кожен актив, який маєте: його код стає валютою.",
+            "step2": "Створіть рахунок із субрахунками (напр. «Криптовалюта») і по субрахунку на кожен актив, валюта субрахунку — актив.",
+            "step3": "Купівлю записуйте переказом з картки в субрахунок: з одного боку сума з картки, з іншого — кількість.",
+            "step4": "Ціни змінюють лише курси: підсумки йдуть за ринком, жодна транзакція не створюється."
+        }
+    },
     "Unable to retrieve bank transactions": "Не вдалося отримати банківські транзакції",
     "Unable to retrieve bank sync settings": "Не вдалося отримати налаштування синхронізації",
     "Unable to save bank sync settings": "Не вдалося зберегти налаштування синхронізації",
@@ -3058,5 +3110,11 @@
     "Unable to add merchant rule": "Не вдалося додати правило продавця",
     "Unable to save merchant rule": "Не вдалося зберегти правило продавця",
     "Unable to retrieve bank account mappings": "Не вдалося отримати прив'язки карток",
-    "Unable to save bank account mapping": "Не вдалося зберегти прив'язку картки"
+    "Unable to save bank account mapping": "Не вдалося зберегти прив'язку картки",
+    "Unable to retrieve assets": "Не вдалося отримати активи",
+    "Unable to add asset": "Не вдалося додати актив",
+    "Unable to save asset": "Не вдалося зберегти актив",
+    "Unable to delete asset": "Не вдалося видалити актив",
+    "Unable to refresh prices": "Не вдалося оновити ціни",
+    "Unable to save settings": "Не вдалося зберегти налаштування"
 }

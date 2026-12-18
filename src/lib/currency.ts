@@ -1,9 +1,16 @@
 import { CurrencyDisplaySymbol, CurrencyDisplayLocation, type CurrencyPrependAndAppendText, CurrencyDisplayType } from '@/core/currency.ts';
 import { ALL_CURRENCIES, DEFAULT_CURRENCY_SYMBOL } from '@/consts/currency.ts';
+import { getAssetCurrency } from '@/lib/assets.ts'; // fork: assets
 
 export function getCurrencyFraction(currencyCode?: string): number | undefined {
     if (!currencyCode) {
         return undefined;
+    }
+
+    const asset = getAssetCurrency(currencyCode); // fork: assets
+
+    if (asset) {
+        return asset.decimals;
     }
 
     const currencyInfo = ALL_CURRENCIES[currencyCode];
@@ -47,6 +54,10 @@ export function getAmountPrependAndAppendCurrencySymbol(currencyDisplayType: Cur
             if (isPlural && currencyInfo.symbol.plural) {
                 symbol = currencyInfo.symbol.plural;
             }
+        }
+
+        if (!symbol && getAssetCurrency(currencyCode)) { // fork: assets are shown by their code
+            symbol = currencyCode;
         }
 
         if (!symbol) {

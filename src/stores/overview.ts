@@ -7,6 +7,7 @@ import { useAccountsStore } from './account.ts';
 import { useTransactionCategoriesStore } from './transactionCategory.ts';
 import { type TransactionTotalAmount, useTransactionsStore } from './transaction.ts';
 import { useExchangeRatesStore } from './exchangeRates.ts';
+import { useDisplayCurrencyStore } from './displayCurrency.ts'; // fork: display currency
 
 import { itemAndIndex, entries, keys } from '@/core/base.ts';
 import { type StartEndTime, type WritableStartEndTime, DateRange} from '@/core/datetime.ts';
@@ -175,7 +176,7 @@ export const useOverviewStore = defineStore('overview', () => {
         }
 
         const finalOverviewData: TransactionOverviewData = {};
-        const defaultCurrency = userStore.currentUserDefaultCurrency;
+        const defaultCurrency = useDisplayCurrencyStore().currency; // fork: display currency
 
         ALL_TRANSACTION_AMOUNTS_REQUEST_TYPE.forEach(field => {
             const item = overviewData[field];

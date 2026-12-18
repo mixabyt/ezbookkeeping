@@ -2,6 +2,7 @@
 
 Fork of ezBookkeeping with built-in bank sync (Monobank webhook → transactions), ported from the
 standalone ezbk-tool. Read `BANK_SYNC.md` first: it has the design, invariants and the code map.
+Assets (crypto/stocks as account currencies) and the display currency switch: `ASSETS.md`.
 
 - The user communicates in Ukrainian. Upstream code, comments and English locale stay in English.
 - Keep fork code in new `bank_sync` / `banksync` files; touch upstream files only with small hooks

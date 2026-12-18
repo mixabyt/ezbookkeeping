@@ -270,6 +270,8 @@ import {
     getAmountPrependAndAppendCurrencySymbol
 } from '@/lib/currency.ts';
 
+import { getAmountDecimals, getAmountScale, getAssetCurrency, getAllAssetCurrencies } from '@/lib/assets.ts'; // fork: assets
+
 import {
     getCategorizedAccountsMap,
     getAllFilteredAccountsBalance
@@ -824,6 +826,7 @@ export function useI18n() {
             digitGroupingSymbol: getCurrentDigitGroupingSymbol(),
             decimalSeparator: decimalSeparator,
             decimalNumberCount: getCurrencyFraction(currencyCode),
+            amountDecimals: getAmountDecimals(currencyCode), // fork: assets
         };
     }
 
@@ -1072,7 +1075,7 @@ export function useI18n() {
         }];
     }
 
-    function getAllCurrencies(withNotSet?: boolean): LocalizedCurrencyInfo[] {
+    function getAllCurrencies(withNotSet?: boolean, withAssets?: boolean): LocalizedCurrencyInfo[] {
         const allCurrencies: LocalizedCurrencyInfo[] = [];
 
         for (const currencyCode of keys(ALL_CURRENCIES)) {
@@ -1087,6 +1090,13 @@ export function useI18n() {
         allCurrencies.sort(function (c1, c2) {
             return c1.displayName.localeCompare(c2.displayName);
         })
+
+        if (withAssets) { // fork: assets first, they are few and chosen on purpose
+            allCurrencies.splice(0, 0, ...getAllAssetCurrencies().map(asset => ({
+                currencyCode: asset.symbol,
+                displayName: getCurrencyName(asset.symbol)
+            })));
+        }
 
         if (withNotSet) {
             allCurrencies.splice(0, 0, {
@@ -1978,6 +1988,12 @@ export function useI18n() {
             return t('Not set');
         }
 
+        const asset = getAssetCurrency(currencyCode); // fork: assets
+
+        if (asset) {
+            return asset.name || asset.symbol;
+        }
+
         return t(`currency.name.${currencyCode}`);
     }
 
@@ -2228,8 +2244,8 @@ export function useI18n() {
         return undefined;
     }
 
-    function getParsedAmountNumber(value: string, numeralSystem?: NumeralSystem): number {
-        const numberFormatOptions = getNumberFormatOptions({ numeralSystem });
+    function getParsedAmountNumber(value: string, numeralSystem?: NumeralSystem, currencyCode?: string): number {
+        const numberFormatOptions = getNumberFormatOptions({ numeralSystem, currencyCode });
         return parseAmount(value, numberFormatOptions);
     }
 
@@ -2268,7 +2284,8 @@ export function useI18n() {
         const currencyName = getCurrencyName(finalCurrencyCode);
 
         if (isBigDecimal(value)) {
-            const isPlural: boolean = value.notEquals(AMOUNT_FACTOR) && value.notEquals(-AMOUNT_FACTOR);
+            const oneUnit = AMOUNT_FACTOR * getAmountScale(finalCurrencyCode); // fork: assets
+            const isPlural: boolean = value.notEquals(oneUnit) && value.notEquals(-oneUnit);
             const textualValue = formatAmount(value, numberFormatOptions);
 
             if (!finalCurrencyCode) {
@@ -2787,8 +2804,8 @@ export function useI18n() {
         getCalendarAlternateDates,
         getCalendarAlternateDate,
         // format amount/number functions
-        parseAmountFromLocalizedNumerals: (value: string) => getParsedAmountNumber(value),
-        parseAmountFromWesternArabicNumerals: (value: string) => getParsedAmountNumber(value, NumeralSystem.WesternArabicNumerals),
+        parseAmountFromLocalizedNumerals: (value: string, currencyCode?: string) => getParsedAmountNumber(value, undefined, currencyCode),
+        parseAmountFromWesternArabicNumerals: (value: string, currencyCode?: string) => getParsedAmountNumber(value, NumeralSystem.WesternArabicNumerals, currencyCode),
         formatAmountToLocalizedNumerals: (value: BigDecimal, currencyCode?: string) => getFormattedAmount(value, undefined, undefined, currencyCode),
         formatAmountToWesternArabicNumerals: (value: BigDecimal, currencyCode?: string) => getFormattedAmount(value, NumeralSystem.WesternArabicNumerals, undefined, currencyCode),
         formatAmountToLocalizedNumeralsWithoutDigitGrouping: (value: BigDecimal, currencyCode?: string) => getFormattedAmount(value, undefined, DigitGroupingType.None, currencyCode),

@@ -2,6 +2,7 @@
     <f7-page ptr @ptr:refresh="reload" @page:afterin="onPageAfterIn">
         <f7-navbar>
             <f7-nav-title :title="tt('global.app.title')"></f7-nav-title>
+            <f7-nav-right><display-currency-switch /></f7-nav-right><!-- fork: display currency -->
         </f7-navbar>
 
         <pending-overview-card class="margin-top" :f7router="f7router" /><!-- fork: bank sync -->
@@ -69,6 +70,7 @@
 </template>
 
 <script setup lang="ts">
+import DisplayCurrencySwitch from '@/components/mobile/DisplayCurrencySwitch.vue'; // fork: display currency
 import AIImageRecognitionSheet, { type AIImageRecognitionResult } from '@/components/mobile/AIImageRecognitionSheet.vue';
 import OverviewDashboard from './overview/OverviewDashboard.vue';
 import PendingOverviewCard from '@/views/mobile/banksync/PendingOverviewCard.vue';

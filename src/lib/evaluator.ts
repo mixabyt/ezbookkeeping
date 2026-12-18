@@ -196,7 +196,7 @@ function evaluatePostfixExpr(tokens: string[]): BigDecimal | null {
 
     return stack[0] as BigDecimal;
 }
-export function evaluateExpressionToAmount(expr: string): BigDecimal | undefined {
+export function evaluateExpressionToAmount(expr: string, amountScale: number = 1): BigDecimal | undefined { // fork: amountScale for assets
     if (!expr) {
         return undefined;
     }
@@ -213,9 +213,9 @@ export function evaluateExpressionToAmount(expr: string): BigDecimal | undefined
         return undefined;
     }
 
-    if (!result.between(minAllowedAmount, maxAllowedAmount)) {
+    if (!result.between(minAllowedAmount.divide(amountScale), maxAllowedAmount.divide(amountScale))) {
         throw new Error('Numeric Overflow');
     }
 
-    return result.multiply(AMOUNT_FACTOR).truncate();
+    return result.multiply(AMOUNT_FACTOR * amountScale).truncate();
 }

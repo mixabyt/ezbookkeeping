@@ -7,6 +7,7 @@
             </f7-nav-left>
             <f7-nav-title :title="tt('Account List')"></f7-nav-title>
             <f7-nav-right :class="{ 'navbar-compact-icons': true, 'disabled': loading }">
+                <display-currency-switch v-if="!sortable" /><!-- fork: display currency -->
                 <f7-link icon-f7="ellipsis" :class="{ 'disabled': !allAccountCount || sortable }" :aria-label="tt('More')" @click="showMoreActionSheet = true"></f7-link>
                 <f7-link icon-f7="plus" href="/account/add" :aria-label="tt('Add')" v-if="!sortable"></f7-link>
                 <f7-link icon-f7="checkmark_alt" :class="{ 'disabled': displayOrderSaving || !displayOrderModified }" :aria-label="tt('Save')" @click="saveSortResult" v-else-if="sortable"></f7-link>
@@ -230,6 +231,7 @@
 </template>
 
 <script setup lang="ts">
+import DisplayCurrencySwitch from '@/components/mobile/DisplayCurrencySwitch.vue'; // fork: display currency
 import AssetSummaryWidget from '@/views/mobile/overview/widgets/AssetSummaryWidget.vue';
 
 import { ref, computed } from 'vue';

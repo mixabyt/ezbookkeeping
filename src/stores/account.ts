@@ -5,6 +5,7 @@ import { useSettingsStore } from './setting.ts';
 import { useUserStore } from './user.ts';
 import { useOverviewStore } from '@/stores/overview.ts';
 import { useExchangeRatesStore } from './exchangeRates.ts';
+import { useDisplayCurrencyStore } from './displayCurrency.ts'; // fork: display currency
 
 import { type BeforeResolveFunction, itemAndIndex, reversed, entries, values } from '@/core/base.ts';
 import type { BigDecimal, HiddenAmount, BigDecimalWithSuffix } from '@/core/numeral.ts';
@@ -475,6 +476,11 @@ export const useAccountsStore = defineStore('accounts', () => {
         return null;
     }
 
+    // fork: totals are shown in the display currency (stores/displayCurrency.ts), default currency unless switched
+    function getTotalsCurrency(): string {
+        return useDisplayCurrencyStore().currency;
+    }
+
     function getNetAssets(showAccountBalance: boolean, excludedAccountIds: Record<string, boolean>): BigDecimal | HiddenAmount | BigDecimalWithSuffix {
         if (!showAccountBalance) {
             return DISPLAY_HIDDEN_AMOUNT;
@@ -487,10 +493,10 @@ export const useAccountsStore = defineStore('accounts', () => {
         let hasUnCalculatedAmount = false;
 
         for (const accountBalance of accountsBalance) {
-            if (accountBalance.currency === userStore.currentUserDefaultCurrency) {
+            if (accountBalance.currency === getTotalsCurrency()) {
                 netAssets = netAssets.add(accountBalance.balance);
             } else {
-                const balance = exchangeRatesStore.getExchangedAmount(accountBalance.balance, accountBalance.currency, userStore.currentUserDefaultCurrency);
+                const balance = exchangeRatesStore.getExchangedAmount(accountBalance.balance, accountBalance.currency, getTotalsCurrency());
 
                 if (!balance) {
                     hasUnCalculatedAmount = true;
@@ -523,10 +529,10 @@ export const useAccountsStore = defineStore('accounts', () => {
         let hasUnCalculatedAmount = false;
 
         for (const accountBalance of accountsBalance) {
-            if (accountBalance.currency === userStore.currentUserDefaultCurrency) {
+            if (accountBalance.currency === getTotalsCurrency()) {
                 totalAssets = totalAssets.add(accountBalance.balance);
             } else {
-                const balance = exchangeRatesStore.getExchangedAmount(accountBalance.balance, accountBalance.currency, userStore.currentUserDefaultCurrency);
+                const balance = exchangeRatesStore.getExchangedAmount(accountBalance.balance, accountBalance.currency, getTotalsCurrency());
 
                 if (!balance) {
                     hasUnCalculatedAmount = true;
@@ -559,10 +565,10 @@ export const useAccountsStore = defineStore('accounts', () => {
         let hasUnCalculatedAmount = false;
 
         for (const accountBalance of accountsBalance) {
-            if (accountBalance.currency === userStore.currentUserDefaultCurrency) {
+            if (accountBalance.currency === getTotalsCurrency()) {
                 totalLiabilities = totalLiabilities.subtract(accountBalance.balance);
             } else {
-                const balance = exchangeRatesStore.getExchangedAmount(accountBalance.balance, accountBalance.currency, userStore.currentUserDefaultCurrency);
+                const balance = exchangeRatesStore.getExchangedAmount(accountBalance.balance, accountBalance.currency, getTotalsCurrency());
 
                 if (!balance) {
                     hasUnCalculatedAmount = true;
@@ -599,10 +605,10 @@ export const useAccountsStore = defineStore('accounts', () => {
         for (const accountBalance of accountsBalance) {
             let balance: BigDecimal | null = null;
 
-            if (accountBalance.currency === userStore.currentUserDefaultCurrency) {
+            if (accountBalance.currency === getTotalsCurrency()) {
                 balance = accountBalance.balance;
             } else {
-                balance = exchangeRatesStore.getExchangedAmount(accountBalance.balance, accountBalance.currency, userStore.currentUserDefaultCurrency);
+                balance = exchangeRatesStore.getExchangedAmount(accountBalance.balance, accountBalance.currency, getTotalsCurrency());
 
                 if (!balance) {
                     hasUnCalculatedAmount = true;
@@ -622,11 +628,11 @@ export const useAccountsStore = defineStore('accounts', () => {
                 if (isDefined(accountBalance.creditCardLimit) && isBigDecimal(accountBalance.creditCardLimit.amount) && accountBalance.creditCardLimit.shareByCount > 0) {
                     const amount = accountBalance.creditCardLimit.amount.divide(accountBalance.creditCardLimit.shareByCount);
 
-                    if (accountBalance.creditCardLimit.currency === userStore.currentUserDefaultCurrency) {
+                    if (accountBalance.creditCardLimit.currency === getTotalsCurrency()) {
                         totalCreditCardAvailableCredit = totalCreditCardAvailableCredit.add(amount).add(balance);
                         hasCalculatedAvailableCredit = true;
                     } else {
-                        const limit = exchangeRatesStore.getExchangedAmount(amount, accountBalance.creditCardLimit.currency, userStore.currentUserDefaultCurrency);
+                        const limit = exchangeRatesStore.getExchangedAmount(amount, accountBalance.creditCardLimit.currency, getTotalsCurrency());
 
                         if (limit) {
                             totalCreditCardAvailableCredit = totalCreditCardAvailableCredit.add(limit).add(balance);
@@ -687,7 +693,7 @@ export const useAccountsStore = defineStore('accounts', () => {
             return null;
         }
 
-        let resultCurrency = userStore.currentUserDefaultCurrency;
+        let resultCurrency = getTotalsCurrency();
         let parentHasSetCurrency = false;
 
         if (account.category === AccountCategory.CreditCard.type && account.currency && account.currency !== ACCOUNT_CURRENCY_NOT_SET_VALUE) {

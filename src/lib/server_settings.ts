@@ -150,3 +150,8 @@ export function getExchangeRatesRequestTimeout(): number {
 export function isBankSyncEnabled(): boolean {
     return getServerSetting('bs') === 1;
 }
+
+// fork: assets (crypto, stocks) as account currencies
+export function isAssetsEnabled(): boolean {
+    return getServerSetting('as') === 1;
+}

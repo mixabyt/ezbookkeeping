@@ -181,5 +181,9 @@ func updateAllDatabaseTablesStructure(c *core.CliContext) error {
 
 	log.BootInfof(c, "[database.updateAllDatabaseTablesStructure] insights explorer table maintained successfully")
 
-	return updateBankSyncTablesStructure(c)
+	if err = updateBankSyncTablesStructure(c); err != nil {
+		return err
+	}
+
+	return updateAssetsTablesStructure(c) // fork: assets
 }

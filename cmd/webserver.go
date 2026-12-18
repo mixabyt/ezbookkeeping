@@ -88,6 +88,7 @@ func startWebServer(c *core.CliContext) error {
 	}
 
 	startBankSync(c, config)
+	startAssets(c, config) // fork: assets
 
 	serverInfo := fmt.Sprintf("current server id is %d, current instance id is %d", requestid.Container.GetCurrentServerUniqId(), requestid.Container.GetCurrentInstanceUniqId())
 	uuidServerInfo := ""
@@ -123,6 +124,7 @@ func startWebServer(c *core.CliContext) error {
 		_ = v.RegisterValidation("validEmail", validators.ValidEmail)
 		_ = v.RegisterValidation("validNickname", validators.ValidNickname)
 		_ = v.RegisterValidation("validCurrency", validators.ValidCurrency)
+		_ = v.RegisterValidation("validAccountCurrency", validators.ValidAccountCurrency) // fork: assets
 		_ = v.RegisterValidation("validHexRGBColor", validators.ValidHexRGBColor)
 		_ = v.RegisterValidation("validAmountFilter", validators.ValidAmountFilter)
 		_ = v.RegisterValidation("validTransactionAmount", validators.ValidTransactionAmount)
@@ -483,6 +485,9 @@ func startWebServer(c *core.CliContext) error {
 			if config.BankSync.Enabled {
 				bindBankSyncApiRoutes(apiV1Route, config)
 			}
+
+			// Assets (fork): always bound, the list is read-only and needed to show asset accounts
+			bindAssetsApiRoutes(apiV1Route, config)
 
 			// Insights Explorers
 			apiV1Route.GET("/insights/explorers/list.json", bindApi(api.InsightsExplorers.InsightsExplorerListHandler, config))

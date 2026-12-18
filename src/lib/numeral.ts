@@ -14,6 +14,7 @@ import { AMOUNT_FACTOR } from '@/consts/numeral.ts';
 import { DEFAULT_DECIMAL_NUMBER_COUNT, MAX_SUPPORTED_DECIMAL_NUMBER_COUNT, DISPLAY_HIDDEN_AMOUNT } from '@/consts/numeral.ts';
 
 import { isDefined, isString, isNumber, replaceAll, removeAll } from './common.ts';
+import { parseAssetAmount, formatAssetAmount } from './numeral_assets.ts'; // fork: assets
 import logger from './logger.ts';
 
 class DecimalJSBigDecimal implements BigDecimal {
@@ -337,6 +338,10 @@ export function parseAmount(str: string, options: NumberFormatOptions): number {
         return 0;
     }
 
+    if (options.amountDecimals && options.amountDecimals > MAX_SUPPORTED_DECIMAL_NUMBER_COUNT) { // fork: assets
+        return parseAssetAmount(str, options.amountDecimals, options);
+    }
+
     const negative = str.charAt(0) === '-';
 
     if (negative) {
@@ -383,6 +388,10 @@ export function parseAmount(str: string, options: NumberFormatOptions): number {
 export function formatAmount(value: BigDecimal, options: NumberFormatOptions): string {
     if (!value) {
         throw new Error('big decimal \"' + value + '\" is not valid');
+    }
+
+    if (options.amountDecimals && options.amountDecimals > MAX_SUPPORTED_DECIMAL_NUMBER_COUNT) { // fork: assets
+        return formatAssetAmount(value, options.amountDecimals, options);
     }
 
     const numeralSystem = options.numeralSystem || NumeralSystem.Default;

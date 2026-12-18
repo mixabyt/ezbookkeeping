@@ -30,6 +30,7 @@ import { useI18n } from '@/locales/helpers.ts';
 
 import { useSettingsStore } from '@/stores/setting.ts';
 import { useUserStore } from '@/stores/user.ts';
+import { useDisplayCurrencyStore } from '@/stores/displayCurrency.ts'; // fork: display currency
 
 import { TextDirection } from '@/core/text.ts';
 import type { BigDecimal, HiddenAmount } from '@/core/numeral.ts';
@@ -78,7 +79,7 @@ const userStore = useUserStore();
 
 const textDirection = computed<TextDirection>(() => getCurrentLanguageTextDirection());
 const showAmountInHomePage = computed<boolean>(() => settingsStore.appSettings.showAmountInHomePage);
-const defaultCurrency = computed<string>(() => userStore.currentUserDefaultCurrency);
+const defaultCurrency = computed<string>(() => useDisplayCurrencyStore().currency); // fork: display currency
 const showIncome = computed<boolean>(() => props.transactionTypes.includes(TransactionType.Income));
 const showExpense = computed<boolean>(() => props.transactionTypes.includes(TransactionType.Expense));
 const showIncomeAndExpense = computed<boolean>(() => showIncome.value && showExpense.value);

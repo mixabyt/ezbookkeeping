@@ -3,8 +3,8 @@ import { computed } from 'vue';
 import { useI18n } from '@/locales/helpers.ts';
 
 import { useSettingsStore } from '@/stores/setting.ts';
-import { useUserStore } from '@/stores/user.ts';
 import { useOverviewStore } from '@/stores/overview.ts';
+import { useDisplayCurrencyStore } from '@/stores/displayCurrency.ts'; // fork: display currency
 
 import type { BigDecimal } from '@/core/numeral.ts';
 import { DateRange } from '@/core/datetime.ts';
@@ -42,7 +42,6 @@ export function usePeriodStatisticsWidgetBase(props: CommonPeriodStatisticsWidge
     } = useI18n();
 
     const settingsStore = useSettingsStore();
-    const userStore = useUserStore();
     const overviewStore = useOverviewStore();
 
     const showAmountInHomePage = computed<boolean>({
@@ -50,7 +49,7 @@ export function usePeriodStatisticsWidgetBase(props: CommonPeriodStatisticsWidge
         set: (value) => settingsStore.setShowAmountInHomePage(value)
     });
 
-    const defaultCurrency = computed<string>(() => userStore.currentUserDefaultCurrency);
+    const defaultCurrency = computed<string>(() => useDisplayCurrencyStore().currency); // fork: display currency
 
     const transactionOverview = computed<TransactionOverviewData>(() => overviewStore.transactionOverview);
 

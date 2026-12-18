@@ -90,4 +90,4 @@ docker build --build-arg BUILD_NODE_OPTIONS=--max-old-space-size=4096 -t ezbookk
 ```
 
 Rebasing on a new upstream version: `git fetch upstream --tags && git rebase <new tag>`; conflicts can only
-appear in the hook files listed above.
+appear in the hook files listed above and in `ASSETS.md` (assets and display currency).

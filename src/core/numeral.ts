@@ -44,6 +44,7 @@ export interface NumberFormatOptions {
     readonly decimalSeparator: string;
     readonly decimalNumberCount?: number;
     readonly trimTailZero?: boolean;
+    readonly amountDecimals?: number; // fork: stored decimals of amount (more than 2 for assets)
 }
 
 export interface BigDecimalWithSuffix {

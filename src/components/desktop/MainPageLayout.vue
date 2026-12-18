@@ -102,6 +102,18 @@
                                     </v-btn>
                                 </router-link>
 
+                                <router-link to="/assets"
+                                             :aria-current="isTopNavigationActive('/assets') ? 'page' : undefined"
+                                             v-if="assetsEnabled"><!-- fork: assets -->
+                                    <v-btn class="top-navigation-button ms-1" density="comfortable" variant="text"
+                                           :aria-label="tt('assets.title')" :icon="true"
+                                           :active="isTopNavigationActive('/assets')"
+                                           :color="isTopNavigationActive('/assets') ? 'primary' : 'default'">
+                                        <v-icon :icon="mdiChartLine" size="24" />
+                                        <v-tooltip activator="parent">{{ tt('assets.title') }}</v-tooltip>
+                                    </v-btn>
+                                </router-link>
+
                                 <router-link class="d-inline-flex align-center" to="/transaction/list?pageType=0&dateType=7"
                                              v-if="showAddTransactionButtonInDesktopNavbar">
                                     <v-btn class="add-transaction-button ms-2" color="primary" density="comfortable" variant="flat"
@@ -208,6 +220,7 @@ import { useRootStore } from '@/stores/index.ts';
 import { useSettingsStore } from '@/stores/setting.ts';
 import { useUserStore } from '@/stores/user.ts';
 import { useDesktopPageStore } from '@/stores/desktopPage.ts';
+import { isAssetsEnabled } from '@/lib/server_settings.ts'; // fork: assets
 import { useBankSyncStore } from '@/stores/bankSync.ts';
 
 import { APPLICATION_LOGO_PATH } from '@/consts/asset.ts';
@@ -224,6 +237,7 @@ import {
     mdiCreditCard,
     mdiCreditCardOutline,
     mdiBankTransfer,
+    mdiChartLine, // fork: assets
     mdiChartPie,
     mdiChartPieOutline,
     mdiCompass,
@@ -259,6 +273,7 @@ const settingsStore = useSettingsStore();
 const userStore = useUserStore();
 const desktopPageStore = useDesktopPageStore();
 const bankSyncStore = useBankSyncStore(); // fork: bank sync
+const assetsEnabled = isAssetsEnabled(); // fork: assets
 
 const snackbar = useTemplateRef<SnackBarType>('snackbar');
 

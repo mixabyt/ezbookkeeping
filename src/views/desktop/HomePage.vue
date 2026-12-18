@@ -1,6 +1,7 @@
 <template>
     <main-page-layout no-navbar>
         <template #content>
+            <div class="d-flex justify-end mb-4"><display-currency-switch density="comfortable" /></div><!-- fork: display currency -->
             <pending-overview-card class="mb-6" /><!-- fork: bank sync -->
             <overview-dashboard :layout="layout" :loading="loadingOverview" @refresh="reload(true)" />
         </template>
@@ -13,6 +14,7 @@
 import SnackBar from '@/components/desktop/SnackBar.vue';
 import OverviewDashboard from './overview/OverviewDashboard.vue';
 import PendingOverviewCard from '@/views/desktop/banksync/PendingOverviewCard.vue';
+import DisplayCurrencySwitch from '@/components/desktop/DisplayCurrencySwitch.vue'; // fork: display currency
 
 import { ref, computed, useTemplateRef } from 'vue';
 

@@ -50,6 +50,7 @@ import {
     type SetTransactionOptions,
     setTransactionModelByTransaction
 } from '@/lib/transaction.ts';
+import { getAmountScale } from '@/lib/assets.ts'; // fork: assets
 
 export enum TransactionEditPageType {
     Transaction = 'transaction',
@@ -233,7 +234,7 @@ export function useTransactionEditPageBase(type: TransactionEditPageType, initMo
             return amountName;
         }
 
-        let amountInDefaultCurrency = getExchangedAmountByRate(parseBigDecimal(transaction.value.sourceAmount), fromExchangeRate.rate, toExchangeRate.rate);
+        let amountInDefaultCurrency = getExchangedAmountByRate(parseBigDecimal(transaction.value.sourceAmount).multiply(getAmountScale(defaultCurrency.value)).divide(getAmountScale(sourceAccount.currency)), fromExchangeRate.rate, toExchangeRate.rate); // fork: assets
 
         if (!amountInDefaultCurrency) {
             return amountName;
@@ -265,7 +266,7 @@ export function useTransactionEditPageBase(type: TransactionEditPageType, initMo
 
         const fromExchangeRate = exchangeRatesStore.latestExchangeRateMap[sourceAccount.currency];
         const toExchangeRate = exchangeRatesStore.latestExchangeRateMap[destinationAccount.currency];
-        const amountRate = getAdaptiveAmountRate(transaction.value.sourceAmount, transaction.value.destinationAmount, fromExchangeRate, toExchangeRate);
+        const amountRate = getAdaptiveAmountRate(transaction.value.sourceAmount / getAmountScale(sourceAccount.currency), transaction.value.destinationAmount / getAmountScale(destinationAccount.currency), fromExchangeRate, toExchangeRate); // fork: assets
 
         if (!amountRate) {
             return tt('Transfer In Amount');

@@ -24,7 +24,10 @@ export type ParseNumberFunction = (value: string) => number;
 export type FormatNumberFunction = (value: number) => string;
 export type GetValidFormattedValueFunction = (value: number, textualValue: string, hasDecimalSeparator: boolean) => string;
 
-export function useCommonNumberInputBase(props: CommonNumberInputProps, emit: CommonNumberInputEmits, maxDecimalCount: number, initValue: string, parseNumber: ParseNumberFunction, formatNumber: FormatNumberFunction, getValidFormattedValue: GetValidFormattedValueFunction) {
+export function useCommonNumberInputBase(props: CommonNumberInputProps, emit: CommonNumberInputEmits, maxDecimalCountOrGetter: number | (() => number), initValue: string, parseNumber: ParseNumberFunction, formatNumber: FormatNumberFunction, getValidFormattedValue: GetValidFormattedValueFunction) {
+    // fork: a getter, the decimals of an amount depend on its currency, which can change (assets)
+    const getMaxDecimalCount = (): number => typeof maxDecimalCountOrGetter === 'function' ? maxDecimalCountOrGetter() : maxDecimalCountOrGetter;
+
     const {
         getCurrentNumeralSystemType,
         getCurrentDecimalSeparator,
@@ -56,6 +59,7 @@ export function useCommonNumberInputBase(props: CommonNumberInputProps, emit: Co
 
         const digitGroupingSymbol = getCurrentDigitGroupingSymbol();
         const decimalSeparator = getCurrentDecimalSeparator();
+        const maxDecimalCount = getMaxDecimalCount();
 
         if (!NumeralSystem.WesternArabicNumerals.isDigit(e.key) && !numeralSystem.value.isDigit(e.key) && e.key !== '-' && e.key !== decimalSeparator) {
             e.preventDefault();

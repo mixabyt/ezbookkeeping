@@ -3,11 +3,11 @@ import { computed } from 'vue';
 import { useI18n } from '@/locales/helpers.ts';
 
 import { useSettingsStore } from '@/stores/setting.ts';
-import { useUserStore } from '@/stores/user.ts';
 import { useAccountsStore } from '@/stores/account.ts';
 import { useTransactionCategoriesStore } from '@/stores/transactionCategory.ts';
 import { useOverviewStore } from '@/stores/overview.ts';
 import { useExchangeRatesStore } from '@/stores/exchangeRates.ts';
+import { useDisplayCurrencyStore } from '@/stores/displayCurrency.ts'; // fork: display currency
 
 import type { BigDecimal } from '@/core/numeral.ts';
 import { CategoryType } from '@/core/category.ts';
@@ -41,14 +41,13 @@ export function useExpenseCategoryRankingWidgetBase(props: CommonExpenseCategory
     const { formatAmountToLocalizedNumeralsWithCurrency } = useI18n();
 
     const settingsStore = useSettingsStore();
-    const userStore = useUserStore();
     const accountsStore = useAccountsStore();
     const categoriesStore = useTransactionCategoriesStore();
     const overviewStore = useOverviewStore();
     const exchangeRatesStore = useExchangeRatesStore();
 
     const showAmountInHomePage = computed<boolean>(() => settingsStore.appSettings.showAmountInHomePage);
-    const defaultCurrency = computed<string>(() => userStore.currentUserDefaultCurrency);
+    const defaultCurrency = computed<string>(() => useDisplayCurrencyStore().currency); // fork: display currency
 
 
     const rankingData = computed<{ total: BigDecimal; incomplete: boolean; items: RankingItem[] }>(() => {

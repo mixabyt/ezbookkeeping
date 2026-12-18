@@ -1289,7 +1289,7 @@ function pasteAmount(type: 'sourceAmount' | 'destinationAmount'): void {
             return;
         }
 
-        const parsedAmount = parseAmountFromLocalizedNumerals(text);
+        const parsedAmount = parseAmountFromLocalizedNumerals(text, type === 'destinationAmount' ? destinationAccountCurrency.value : sourceAccountCurrency.value); // fork: assets
 
         if (Number.isNaN(parsedAmount) || !Number.isFinite(parsedAmount)) {
             showToast('Cannot parse amount from clipboard');
