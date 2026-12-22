@@ -87,8 +87,8 @@ Hooks in upstream files (each marked `fork: assets` or `fork: display currency`)
 
 ## Known limits
 
-- Server-side exports (CSV/XLSX), MCP tools and AI features read every amount as hundredths: asset amounts
-  appear there in raw units (×10^(decimals−2)).
+- Server-side exports (CSV/XLSX), the MCP tool `add_transaction` and AI features read every amount as hundredths:
+  asset amounts appear there in raw units (×10^(decimals−2)). The other MCP tools are right (`MCP.md`).
 - The calculator on the exchange rates page parses with 2 decimals.
 - Statistics pages convert with the same rates (correct), but keep the default currency; the display
   currency switch covers the overview and the account list.

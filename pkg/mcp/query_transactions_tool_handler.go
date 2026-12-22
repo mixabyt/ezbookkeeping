@@ -63,7 +63,7 @@ func (h *mcpQueryTransactionsToolHandler) Name() string {
 
 // Description returns the description of the MCP tool
 func (h *mcpQueryTransactionsToolHandler) Description() string {
-	return "Query transactions based on various filters."
+	return "Query individual transactions based on various filters. To get totals, comparisons, trends or rankings use query_statistics instead of adding up the transactions." // fork: mcp
 }
 
 // InputType returns the input type for the MCP tool request
@@ -174,7 +174,20 @@ func (h *mcpQueryTransactionsToolHandler) Handle(c *core.WebContext, callToolReq
 	}
 
 	transactions, err := services.GetTransactionService().GetTransactionsByMaxTimeUpToCount(c, uid, maxTransactionTime, minTransactionTime, transactionType, filterCategoryIds, filterAccountIds, nil, false, "", queryTransactionsRequest.Keyword, matchModeType, false, queryTransactionsRequest.Page, queryTransactionsRequest.Count, pageCountForLoadTransactions, false, true)
-	structuredResponse, response, err := h.createNewMCPQueryTransactionsResponse(c, &queryTransactionsRequest, transactions, totalCount, services.GetAccountService().GetAccountMapByList(allAccounts), services.GetTransactionCategoryService().GetCategoryMapByList(allCategories))
+
+	if err != nil {
+		log.Errorf(c, "[query_transactions_tool_handler.Handle] failed to get transactions for user \"uid:%d\", because %s", uid, err.Error())
+		return nil, nil, err
+	}
+
+	formatter, err := newAmountFormatter(c) // fork: mcp
+
+	if err != nil {
+		log.Errorf(c, "[query_transactions_tool_handler.Handle] failed to get assets, because %s", err.Error())
+		return nil, nil, err
+	}
+
+	structuredResponse, response, err := h.createNewMCPQueryTransactionsResponse(c, &queryTransactionsRequest, transactions, totalCount, formatter, services.GetAccountService().GetAccountMapByList(allAccounts), services.GetTransactionCategoryService().GetCategoryMapByList(allCategories))
 
 	if err != nil {
 		return nil, nil, err
@@ -183,7 +196,7 @@ func (h *mcpQueryTransactionsToolHandler) Handle(c *core.WebContext, callToolReq
 	return structuredResponse, response, nil
 }
 
-func (h *mcpQueryTransactionsToolHandler) createNewMCPQueryTransactionsResponse(c *core.WebContext, queryTransactionsRequest *MCPQueryTransactionsRequest, transactions []*models.Transaction, totalCount int64, accountsMap map[int64]*models.Account, categoriesMap map[int64]*models.TransactionCategory) (any, []*MCPTextContent, error) {
+func (h *mcpQueryTransactionsToolHandler) createNewMCPQueryTransactionsResponse(c *core.WebContext, queryTransactionsRequest *MCPQueryTransactionsRequest, transactions []*models.Transaction, totalCount int64, formatter *amountFormatter, accountsMap map[int64]*models.Account, categoriesMap map[int64]*models.TransactionCategory) (any, []*MCPTextContent, error) {
 	response := MCPQueryTransactionsResponse{
 		TotalCount:   totalCount,
 		CurrentPage:  queryTransactionsRequest.Page,
@@ -202,7 +215,7 @@ func (h *mcpQueryTransactionsToolHandler) createNewMCPQueryTransactionsResponse(
 	for i := 0; i < len(transactions); i++ {
 		transaction := transactions[i]
 		transactionInfo := MCPTransactionInfo{
-			Amount: utils.FormatAmount(transaction.Amount),
+			Amount: formatter.format(transaction.Amount, getAccountCurrency(accountsMap, transaction.AccountId)), // fork: mcp
 		}
 
 		if transaction.Type == models.TRANSACTION_DB_TYPE_EXPENSE {
@@ -219,7 +232,7 @@ func (h *mcpQueryTransactionsToolHandler) createNewMCPQueryTransactionsResponse(
 		}
 
 		if transaction.Type == models.TRANSACTION_DB_TYPE_TRANSFER_OUT {
-			transactionInfo.DestinationAmount = utils.FormatAmount(transaction.RelatedAccountAmount)
+			transactionInfo.DestinationAmount = formatter.format(transaction.RelatedAccountAmount, getAccountCurrency(accountsMap, transaction.RelatedAccountId)) // fork: mcp
 		}
 
 		if _, exists := filteredFields["time"]; exists || len(filteredFields) == 0 {

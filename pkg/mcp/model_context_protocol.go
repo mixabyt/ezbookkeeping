@@ -129,6 +129,8 @@ type MCPTool struct {
 	OutputSchema *jsonschema.Schema `json:"outputSchema,omitempty"`
 	Title        string             `json:"title,omitempty"`
 	Description  string             `json:"description,omitempty"`
+
+	Annotations *MCPToolAnnotations `json:"annotations,omitempty"` // fork: mcp
 }
 
 // MCPCallToolRequest defines the request structure for listing tools in the MCP

@@ -9,7 +9,6 @@ import (
 	"github.com/mayswind/ezbookkeeping/pkg/log"
 	"github.com/mayswind/ezbookkeeping/pkg/models"
 	"github.com/mayswind/ezbookkeeping/pkg/settings"
-	"github.com/mayswind/ezbookkeeping/pkg/utils"
 )
 
 // MCPQueryAllAccountsBalanceResponse represents the response structure for querying accounts balance
@@ -68,7 +67,14 @@ func (h *mcpQueryAllAccountsBalanceToolHandler) Handle(c *core.WebContext, callT
 		return nil, nil, err
 	}
 
-	structuredResponse, response, err := h.createNewMCPQueryAllAccountsBalanceResponse(c, accounts)
+	formatter, err := newAmountFormatter(c) // fork: mcp
+
+	if err != nil {
+		log.Errorf(c, "[query_all_accounts_balance_tool_handler.Handle] failed to get assets, because %s", err.Error())
+		return nil, nil, err
+	}
+
+	structuredResponse, response, err := h.createNewMCPQueryAllAccountsBalanceResponse(c, accounts, formatter)
 
 	if err != nil {
 		return nil, nil, err
@@ -77,7 +83,7 @@ func (h *mcpQueryAllAccountsBalanceToolHandler) Handle(c *core.WebContext, callT
 	return structuredResponse, response, nil
 }
 
-func (h *mcpQueryAllAccountsBalanceToolHandler) createNewMCPQueryAllAccountsBalanceResponse(c *core.WebContext, accounts []*models.Account) (any, []*MCPTextContent, error) {
+func (h *mcpQueryAllAccountsBalanceToolHandler) createNewMCPQueryAllAccountsBalanceResponse(c *core.WebContext, accounts []*models.Account, formatter *amountFormatter) (any, []*MCPTextContent, error) {
 	response := MCPQueryAllAccountsBalanceResponse{}
 
 	for i := 0; i < len(accounts); i++ {
@@ -92,55 +98,55 @@ func (h *mcpQueryAllAccountsBalanceToolHandler) createNewMCPQueryAllAccountsBala
 				response.CashAccounts = make([]*MCPAccountBalanceInfo, 0)
 			}
 
-			response.CashAccounts = append(response.CashAccounts, h.createNewMCPAccountBalanceInfo(account))
+			response.CashAccounts = append(response.CashAccounts, h.createNewMCPAccountBalanceInfo(account, formatter))
 		} else if account.Category == models.ACCOUNT_CATEGORY_CHECKING_ACCOUNT {
 			if response.CheckingAccounts == nil {
 				response.CheckingAccounts = make([]*MCPAccountBalanceInfo, 0)
 			}
 
-			response.CheckingAccounts = append(response.CheckingAccounts, h.createNewMCPAccountBalanceInfo(account))
+			response.CheckingAccounts = append(response.CheckingAccounts, h.createNewMCPAccountBalanceInfo(account, formatter))
 		} else if account.Category == models.ACCOUNT_CATEGORY_SAVINGS_ACCOUNT {
 			if response.SavingsAccounts == nil {
 				response.SavingsAccounts = make([]*MCPAccountBalanceInfo, 0)
 			}
 
-			response.SavingsAccounts = append(response.SavingsAccounts, h.createNewMCPAccountBalanceInfo(account))
+			response.SavingsAccounts = append(response.SavingsAccounts, h.createNewMCPAccountBalanceInfo(account, formatter))
 		} else if account.Category == models.ACCOUNT_CATEGORY_CREDIT_CARD {
 			if response.CreditCardAccounts == nil {
 				response.CreditCardAccounts = make([]*MCPAccountBalanceInfo, 0)
 			}
 
-			response.CreditCardAccounts = append(response.CreditCardAccounts, h.createNewMCPAccountBalanceInfo(account))
+			response.CreditCardAccounts = append(response.CreditCardAccounts, h.createNewMCPAccountBalanceInfo(account, formatter))
 		} else if account.Category == models.ACCOUNT_CATEGORY_VIRTUAL {
 			if response.VirtualAccounts == nil {
 				response.VirtualAccounts = make([]*MCPAccountBalanceInfo, 0)
 			}
 
-			response.VirtualAccounts = append(response.VirtualAccounts, h.createNewMCPAccountBalanceInfo(account))
+			response.VirtualAccounts = append(response.VirtualAccounts, h.createNewMCPAccountBalanceInfo(account, formatter))
 		} else if account.Category == models.ACCOUNT_CATEGORY_DEBT {
 			if response.DebtAccounts == nil {
 				response.DebtAccounts = make([]*MCPAccountBalanceInfo, 0)
 			}
 
-			response.DebtAccounts = append(response.DebtAccounts, h.createNewMCPAccountBalanceInfo(account))
+			response.DebtAccounts = append(response.DebtAccounts, h.createNewMCPAccountBalanceInfo(account, formatter))
 		} else if account.Category == models.ACCOUNT_CATEGORY_RECEIVABLES {
 			if response.ReceivableAccounts == nil {
 				response.ReceivableAccounts = make([]*MCPAccountBalanceInfo, 0)
 			}
 
-			response.ReceivableAccounts = append(response.ReceivableAccounts, h.createNewMCPAccountBalanceInfo(account))
+			response.ReceivableAccounts = append(response.ReceivableAccounts, h.createNewMCPAccountBalanceInfo(account, formatter))
 		} else if account.Category == models.ACCOUNT_CATEGORY_CERTIFICATE_OF_DEPOSIT {
 			if response.CertificateOfDepositAccounts == nil {
 				response.CertificateOfDepositAccounts = make([]*MCPAccountBalanceInfo, 0)
 			}
 
-			response.CertificateOfDepositAccounts = append(response.CertificateOfDepositAccounts, h.createNewMCPAccountBalanceInfo(account))
+			response.CertificateOfDepositAccounts = append(response.CertificateOfDepositAccounts, h.createNewMCPAccountBalanceInfo(account, formatter))
 		} else if account.Category == models.ACCOUNT_CATEGORY_INVESTMENT {
 			if response.InvestmentAccounts == nil {
 				response.InvestmentAccounts = make([]*MCPAccountBalanceInfo, 0)
 			}
 
-			response.InvestmentAccounts = append(response.InvestmentAccounts, h.createNewMCPAccountBalanceInfo(account))
+			response.InvestmentAccounts = append(response.InvestmentAccounts, h.createNewMCPAccountBalanceInfo(account, formatter))
 		}
 	}
 
@@ -155,7 +161,7 @@ func (h *mcpQueryAllAccountsBalanceToolHandler) createNewMCPQueryAllAccountsBala
 	}, nil
 }
 
-func (h *mcpQueryAllAccountsBalanceToolHandler) createNewMCPAccountBalanceInfo(account *models.Account) *MCPAccountBalanceInfo {
+func (h *mcpQueryAllAccountsBalanceToolHandler) createNewMCPAccountBalanceInfo(account *models.Account, formatter *amountFormatter) *MCPAccountBalanceInfo {
 	accountResp := account.ToAccountInfoResponse()
 
 	balanceInfo := &MCPAccountBalanceInfo{
@@ -165,10 +171,10 @@ func (h *mcpQueryAllAccountsBalanceToolHandler) createNewMCPAccountBalanceInfo(a
 
 	if accountResp.IsAsset {
 		balanceInfo.Type = "asset"
-		balanceInfo.Balance = utils.FormatAmount(account.Balance)
+		balanceInfo.Balance = formatter.format(account.Balance, account.Currency) // fork: mcp
 	} else if accountResp.IsLiability {
 		balanceInfo.Type = "liability"
-		balanceInfo.OutstandingBalance = utils.FormatBigIntAmount(new(big.Int).Neg(big.NewInt(account.Balance)))
+		balanceInfo.OutstandingBalance = formatter.formatBigInt(new(big.Int).Neg(big.NewInt(account.Balance)), account.Currency) // fork: mcp
 	}
 
 	return balanceInfo

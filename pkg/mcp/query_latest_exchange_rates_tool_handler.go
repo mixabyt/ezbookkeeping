@@ -29,7 +29,7 @@ type MCPQueryExchangeRatesResponse struct {
 // MCPQueryExchangeRateInfo defines the structure of exchange rate information for a specific currency
 type MCPQueryExchangeRateInfo struct {
 	Currency string `json:"currency" jsonschema_description:"Currency code (e.g. USD)"`
-	Rate     string `json:"rate_to_base" jsonschema_description:"The amount of the base currency that can be obtained for 1 unit of this currency"`
+	Rate     string `json:"rate_to_base" jsonschema_description:"The amount of this currency that equals 1 unit of the base currency. To convert an amount of this currency to the base currency, divide it by this rate"`
 }
 
 type mcpQueryLatestExchangeRatesToolHandler struct{}
@@ -43,7 +43,7 @@ func (h *mcpQueryLatestExchangeRatesToolHandler) Name() string {
 
 // Description returns the description of the MCP tool
 func (h *mcpQueryLatestExchangeRatesToolHandler) Description() string {
-	return "Query latest exchange rates with specified currencies."
+	return "Query latest exchange rates with specified currencies. rate_to_base is the amount of the currency that equals 1 unit of the base currency, so divide by it to get the value in the base currency." // fork: mcp
 }
 
 // InputType returns the input type for the MCP tool request

@@ -343,6 +343,7 @@ type Config struct {
 	// MCP
 	EnableMCPServer     bool
 	MCPAllowedRemoteIPs []*core.IPPattern
+	MCPReadOnly         bool // fork: mcp
 
 	// Database
 	DatabaseConfig     *DatabaseConfig
@@ -746,6 +747,8 @@ func loadMCPServerConfiguration(config *Config, configFile *ini.File, sectionNam
 	if err != nil {
 		return err
 	}
+
+	loadMCPForkConfiguration(config, configFile, sectionName) // fork: mcp
 
 	return nil
 }

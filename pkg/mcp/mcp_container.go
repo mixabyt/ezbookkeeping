@@ -18,6 +18,7 @@ type MCPContainer struct {
 	mcpResourceLinkTools     *orderedmap.OrderedMap[string, MCPToolHandler[MCPResourceLink]]
 	mcpEmbeddedResourceTools *orderedmap.OrderedMap[string, MCPToolHandler[MCPEmbeddedResource]]
 	mcpTools                 []*MCPTool
+	readOnly                 bool // fork: mcp
 }
 
 // Initialize a mcp handler container singleton instance
@@ -68,6 +69,7 @@ func InitializeMCPHandlers(config *settings.Config) error {
 		mcpResourceLinkTools:     orderedmap.New[string, MCPToolHandler[MCPResourceLink]](),
 		mcpEmbeddedResourceTools: orderedmap.New[string, MCPToolHandler[MCPEmbeddedResource]](),
 		mcpTools:                 make([]*MCPTool, 0),
+		readOnly:                 config.MCPReadOnly, // fork: mcp
 	}
 
 	registerMCPTextContentToolHandler(container, MCPAddTransactionToolHandler)
@@ -77,6 +79,8 @@ func InitializeMCPHandlers(config *settings.Config) error {
 	registerMCPTextContentToolHandler(container, MCPQueryAllTransactionCategoriesToolHandler)
 	registerMCPTextContentToolHandler(container, MCPQueryAllTransactionTagsToolHandler)
 	registerMCPTextContentToolHandler(container, MCPQueryLatestExchangeRatesToolHandler)
+	registerMCPTextContentToolHandler(container, MCPQueryStatisticsToolHandler) // fork: mcp
+	registerMCPTextContentToolHandler(container, MCPQueryNetWorthToolHandler)   // fork: mcp
 
 	Container = container
 	return nil
@@ -107,6 +111,10 @@ func registerMCPToolHandler[T MCPTextContent | MCPImageContent | MCPAudioContent
 		return
 	}
 
+	if c.readOnly && !readOnlyTools[handler.Name()] { // fork: mcp
+		return
+	}
+
 	mcpToolHandlerMap.Set(handler.Name(), handler)
 	c.mcpTools = append(c.mcpTools, createNewMCPToolInfo(handler.Name(), handler))
 }
@@ -115,7 +123,7 @@ func handleTool[T MCPTextContent | MCPImageContent | MCPAudioContent | MCPResour
 	structuredResponse, result, err := handler.Handle(ctx, callToolReq, user, currentConfig, services)
 
 	if err != nil {
-		return nil, errs.Or(err, errs.ErrOperationFailed)
+		return newToolErrorResponse(ctx, handler.Name(), err), nil // fork: mcp
 	}
 
 	callToolResp := MCPCallToolResponse[T]{
@@ -134,6 +142,7 @@ func createNewMCPToolInfo[T MCPTextContent | MCPImageContent | MCPAudioContent |
 	mcpTool := &MCPTool{
 		Name:        name,
 		Description: handler.Description(),
+		Annotations: newToolAnnotations(name), // fork: mcp
 	}
 
 	schemeGenerator := jsonschema.Reflector{
