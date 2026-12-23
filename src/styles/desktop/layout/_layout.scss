@@ -20,6 +20,7 @@
     inset-inline-start: 0;
     display: flex;
     width: var(--ebk-sidebar-width);
+    padding-block-start: env(safe-area-inset-top, 0px); // fork: iOS home screen app draws under the status bar
     flex-direction: column;
     border-inline-end: 1px solid rgba(var(--ebk-border), 0.09);
     background:
@@ -173,6 +174,7 @@
     position: relative;
     z-index: 1000;
     min-height: var(--ebk-navbar-height);
+    padding-block-start: env(safe-area-inset-top, 0px); // fork: iOS home screen app draws under the status bar
     border-block-end: 1px solid rgba(var(--ebk-border), 0.08);
     background:
         linear-gradient(90deg, rgba(var(--v-theme-primary), 0.025), transparent 42%),
@@ -241,7 +243,7 @@
 @media (min-width: 1145px) {
     .app-top-toolbar-without-navbar {
         position: absolute;
-        inset-block-start: 50%;
+        inset-block-start: calc(50% + env(safe-area-inset-top, 0px) / 2);
         inset-inline-start: calc(var(--ebk-sidebar-width) + var(--ebk-space-5));
         transform: translateY(-50%);
     }
